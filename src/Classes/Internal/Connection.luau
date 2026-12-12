@@ -13,15 +13,6 @@ local function removeThread(event, running)
 	return running
 end
 
-local function resumeThread(event, running, ...)
-	if coroutine.status(running) ~= "suspended" then
-		return
-	end
-
-	removeThread(event, running)
-	coroutine.resume(running, ...)
-end
-
 --[[={
 	@link Connection.md
 }=]]
@@ -37,22 +28,35 @@ function connection.new(eventId: number, event: Event)
 end
 
 --[[={
-	@desc Wait until the event gets fired, if seconds were specified, once the specified seconds have elapsed, it will stop waiting
-	@link thread.link
+	@desc Wait until the event gets fired and returns what it was fired with, if seconds were specified, once the specified seconds have elapsed, it will stop waiting and return nothing
 }=]]
 
-function connection:Wait(seconds: number?): thread?
+function connection:Wait(seconds: number?): ...any
 	local running = coroutine.running()
 	if not self.Active then
 		return
 	end
 
+	local event = self.Event
+	local waiting = true
+
 	if seconds then
-		task.delay(seconds, resumeThread, self.Event, running)
+		-- The event can come before the time is over. By then the script is somewhere else, maybe
+		-- waiting for something that is not this event, and resuming it would end that wait
+		task.delay(seconds, function()
+			if waiting and coroutine.status(running) == "suspended" then
+				removeThread(event, running)
+				task.spawn(running)
+			end
+		end)
 	end
 
-	table.insert(self.Event.Threads, running)
-	return coroutine.yield()
+	table.insert(event.Threads, running)
+
+	local results = table.pack(coroutine.yield())
+	waiting = false
+
+	return table.unpack(results, 1, results.n)
 end
 
 --[[={

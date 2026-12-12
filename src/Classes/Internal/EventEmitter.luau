@@ -91,19 +91,28 @@ end
 
 function eventEmitter:Fire(name: string, ...)
 	local event = getEvent(self.EventsStorage, name)
-	local functions = event.Functions
 
-	if #functions > 0 then
-		for _, func in functions do
-			coroutine.wrap(func)(...)
+	-- The list of listeners has a gap where one was disconnected, so its length does not say
+	-- whether there are listeners left
+	for _, func in event.Functions do
+		coroutine.wrap(func)(...)
+	end
+
+	local threads = event.Threads
+	if #threads == 0 then
+		return
+	end
+
+	-- The scripts that wait for the event. The list is taken before resuming them: a script that
+	-- waits again for this event gets the next one, and not this one again
+	event.Threads = {}
+
+	for _, thread in threads do
+		if coroutine.status(thread) == "suspended" then
+			-- Spawned, so an error of the script is reported like any other
+			task.spawn(thread, ...)
 		end
 	end
-
-	for _, thread in event.Threads do
-		coroutine.resume(thread, ...)
-	end
-
-	table.clear(event.Threads)
 end
 
 --[[={
