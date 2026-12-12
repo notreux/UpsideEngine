@@ -6,6 +6,7 @@ local runService = game:GetService("RunService")
 local upsideEngine = script.Parent.Parent
 
 local crossPlatformService = require(upsideEngine.Services).CrossPlatformService
+local getWalkSpeed = require(upsideEngine.Lib.Util.Math.GetWalkSpeed)
 local util = require(upsideEngine.Lib.Util)
 
 local configs = crossPlatformService.Configs
@@ -40,41 +41,100 @@ local directions = {
 	down = Vector2.new(0, 1),
 }
 
+-- What is held is always tracked, even without a character or with the default controllers disabled:
+-- a key released meanwhile would otherwise stay held. Whether it is used is decided where it is read.
 local function onUserInput(state, input)
-	local controlsEnabled = crossPlatformService.DefaultControllersEnabled
-	local character = crossPlatformService.Character
 	local action = input.Action:lower()
-
-	local isValid = not character or not character.Sprites or not directions[action]
-	local begin = state == "Begin"
-
-	if not controlsEnabled or isValid then
+	if not directions[action] then
 		return
 	end
 
+	local begin = state == "Begin"
 	actions[action] = begin
+
 	if begin and action == "up" then
 		jumpRequested = true
 	end
 end
 
-local function getStickDirection(position, config)
-	local action, smaller = "idle", 10
-	local direction = position.Unit
+-- Same dead zone as the Roblox controls: a stick at rest never reports exactly zero
+local STICK_DEADZONE = 0.2
 
-	for _, keyword in config do
-		keyword = keyword:lower()
+-- A stick holds a direction while at least half of its tilt goes that way, so a diagonal holds two of
+-- them as two keys do
+local STICK_TILT = 0.5
 
-		local vector = directions[keyword]
-		local magnitude = (vector - direction).Magnitude
+-- Stick positions have the up direction as positive, the opposite of the screen
+local stickDirections = {
+	Up = Vector2.new(0, 1),
+	Left = Vector2.new(-1, 0),
+	Down = Vector2.new(0, -1),
+	Right = Vector2.new(1, 0),
+}
 
-		if magnitude < smaller then
-			smaller = magnitude
-			action = keyword
+-- Actions every stick is holding, to end them when the stick leaves their direction or is released
+local stickActions = {}
+
+-- The config maps every direction to its action, or just lists the directions in use
+local function getDirectionAction(config, direction)
+	local action = config[direction]
+	if action then
+		return action
+	end
+
+	for _, value in config do
+		if value:lower() == direction:lower() then
+			return value
 		end
 	end
 
-	return action
+	return nil
+end
+
+local function getStickActions(position, config)
+	local held = {}
+	local magnitude = position.Magnitude
+
+	if magnitude <= STICK_DEADZONE then
+		return held
+	end
+
+	for direction, vector in stickDirections do
+		local action = position:Dot(vector) >= magnitude * STICK_TILT and getDirectionAction(config, direction)
+		if action then
+			held[action] = true
+		end
+	end
+
+	return held
+end
+
+local function stickInput(id, input, position, config)
+	local state = input.UserInputState.Name
+	local released = state == "End" or state == "Cancel"
+
+	local previous = stickActions[id] or {}
+	local held = if released then {} else getStickActions(position * crossPlatformService.StickSensibility, config)
+
+	stickActions[id] = held
+
+	for action in previous do
+		if not held[action] then
+			crossPlatformService:Fire("InputEnd", {
+				Action = action,
+				Position = position,
+				KeyCode = input.KeyCode,
+			})
+		end
+	end
+
+	for action in held do
+		crossPlatformService:Fire(if previous[action] then "InputChange" else "InputBegin", {
+			Action = action,
+			Position = position,
+			KeyCode = input.KeyCode,
+		})
+	end
 end
 
 local function inputDetector(input, gpe)
@@ -88,14 +148,13 @@ local function inputDetector(input, gpe)
 		return
 	end
 
-	local sensibility = crossPlatformService.StickSensibility
-	local inputState = "Input" .. input.UserInputState.Name
-
 	local position = Vector2.new(input.Position.X, input.Position.Y)
-	local action = typeof(config) ~= "table" and config or getStickDirection(position * sensibility, config)
+	if typeof(config) == "table" then
+		return stickInput(device .. keyName, input, position, config)
+	end
 
-	crossPlatformService:Fire(inputState, {
-		Action = action,
+	crossPlatformService:Fire("Input" .. input.UserInputState.Name, {
+		Action = config,
 		Position = position,
 		KeyCode = input.KeyCode,
 	})
@@ -139,30 +198,31 @@ local function mobileSetup()
 		end)
 	end
 
-	local changed = false
-	local base = Vector2.new(17, 17)
+	-- The stick image rests half its own size away from the corner of its frame, how much that is
+	-- depends on the screen. Its offsets are whole pixels, so at rest it can read half a pixel off.
+	local REST_DISTANCE = 2
+	local lastPosition = Vector2.zero
+
 	runService.Heartbeat:Connect(function()
-		local position = Vector2.new(stick.Position.X.Offset, stick.Position.Y.Offset)
-		position = position - base
+		local base = Vector2.new(stick.Size.X.Offset, stick.Size.Y.Offset) / 2
+		local position = Vector2.new(stick.Position.X.Offset, stick.Position.Y.Offset) - base
 		position = Vector2.new(position.X, -position.Y)
 
-		if position.X == 0 and changed then
-			changed = false
-			inputDetector({
-				Position = Vector2.zero,
-				UserInputState = Enum.UserInputState.End,
-				UserInputType = Enum.UserInputType.InputMethod,
-				KeyCode = Enum.KeyCode.Thumbstick1,
-			})
-		elseif position.X ~= 0 then
-			changed = true
-			inputDetector({
-				Position = position,
-				UserInputState = Enum.UserInputState.Begin,
-				UserInputType = Enum.UserInputType.InputMethod,
-				KeyCode = Enum.KeyCode.Thumbstick1,
-			})
+		if position.Magnitude <= REST_DISTANCE then
+			position = Vector2.zero
 		end
+
+		if position == lastPosition then
+			return
+		end
+
+		lastPosition = position
+		inputDetector({
+			Position = position,
+			UserInputState = if position == Vector2.zero then Enum.UserInputState.End else Enum.UserInputState.Change,
+			UserInputType = Enum.UserInputType.InputMethod,
+			KeyCode = Enum.KeyCode.Thumbstick1,
+		})
 	end)
 end
 
@@ -207,10 +267,9 @@ local function animationPlayer(character, sideView)
 	character:Play(animation)
 end
 
--- Both are tuned so the default character keeps the feel it had while a step could only move whole
--- pixels: 150 of WalkSpeed is about 500 pixels per second, and once the keys are released the character
--- stops within some 90 pixels instead of creeping for a second until friction ends its speed
-local WALK_SCALE = 3.4
+-- Tuned so the default character keeps the feel it had while a step could only move whole pixels: once
+-- the keys are released it stops within some 90 pixels instead of creeping for a second until friction
+-- ends its speed
 local STOP_SPEED = 140
 
 local function stopCharacter(character, sideView)
@@ -243,13 +302,10 @@ local function characterController(character, sideView)
 	end
 
 	velocity = if velocity ~= Vector2.zero then velocity.Unit else velocity
-	velocity = velocity * character.WalkSpeed * WALK_SCALE
+	velocity *= getWalkSpeed(character)
 
 	if velocity == Vector2.zero then
-		if crossPlatformService.DefaultControllersEnabled then
-			stopCharacter(character, sideView)
-		end
-
+		stopCharacter(character, sideView)
 		return
 	end
 
@@ -262,7 +318,7 @@ RunService.Heartbeat:Connect(function()
 	local character = crossPlatformService.Character
 	local sideView = crossPlatformService.SideView
 
-	if not character or not character.Instance then
+	if not character or not character.Instance or not crossPlatformService.DefaultControllersEnabled then
 		return
 	end
 
@@ -273,7 +329,8 @@ end)
 -- velocity once per frame made the walk speed depend on how many steps fit in a frame
 local function step()
 	local character = crossPlatformService.Character
-	if not character or not character.Instance then
+	if not character or not character.Instance or not crossPlatformService.DefaultControllersEnabled then
+		jumpRequested = false
 		return
 	end
 
