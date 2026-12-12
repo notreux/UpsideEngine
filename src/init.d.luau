@@ -186,9 +186,9 @@ export type Connection = BaseClass & {
 	]]
 	Event: Event,
 	--[[
-	Wait until the event gets fired, if seconds were specified, once the specified seconds have elapsed, it will stop waiting
+	Wait until the event gets fired and returns what it was fired with, if seconds were specified, once the specified seconds have elapsed, it will stop waiting and return nothing
 	]]
-	Wait: (self: Connection, seconds: number?) -> thread?,
+	Wait: (self: Connection, seconds: number?) -> ...any,
 	--[[
 	Deletes the connection and the listener
 	]]
