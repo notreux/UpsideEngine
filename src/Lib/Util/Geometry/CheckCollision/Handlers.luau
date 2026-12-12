@@ -18,7 +18,13 @@ function handlers.line(direction, simplex)
 	local cb = b - c
 	local c0 = -c
 
-	return tripleProduct(cb, c0, cb)
+	local perpendicular = tripleProduct(cb, c0, cb)
+	if perpendicular.X == 0 and perpendicular.Y == 0 then
+		-- The origin is on the line itself, any of its two normals is a valid search direction
+		return Vector3.new(-cb.Y, cb.X, 0)
+	end
+
+	return perpendicular
 end
 
 @native

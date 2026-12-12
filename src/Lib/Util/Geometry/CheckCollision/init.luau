@@ -41,7 +41,7 @@ local function handleSimplex(data, objectA, objectB)
 		end
 	end
 
-	local newVertex = support(objectA, direction) - support(objectB, -direction)
+	local newVertex = support(objectA, direction, data.origin) - support(objectB, -direction, data.origin)
 	local isEvolving = direction:Dot(newVertex) > 0
 
 	data.direction = direction
@@ -54,7 +54,25 @@ local function handleSimplex(data, objectA, objectB)
 	end
 end
 
+local function checkCircles(objectA, objectB)
+	local offset = objectA.centre - objectB.centre
+	local distance = math.sqrt(offset.X * offset.X + offset.Y * offset.Y)
+	local depth = objectA.radius + objectB.radius - distance
+
+	if depth <= 0 then
+		return false
+	elseif distance == 0 then
+		return true, Vector2.new(-depth, 0)
+	end
+
+	return true, Vector2.new(offset.X, offset.Y) * (-depth / distance)
+end
+
 return function(objectA, objectB)
+	if objectA.shape == "circle" and objectB.shape == "circle" then
+		return checkCircles(objectA, objectB)
+	end
+
 	local state = EvolveResult.Evolving
 	local direction = objectA.centre - objectB.centre
 
@@ -62,9 +80,16 @@ return function(objectA, objectB)
 		direction = Vector3.new(1, 0, 0)
 	end
 
+	-- Curved shapes are solved relative to the circle so the result is as precise anywhere on the scene
+	local origin = if objectA.shape == "circle"
+		then objectA.centre
+		elseif objectB.shape == "circle" then objectB.centre
+		else nil
+
 	local data = {
 		simplex = {},
 		direction = direction,
+		origin = origin,
 	}
 
 	local iterations = 0
@@ -76,7 +101,7 @@ return function(objectA, objectB)
 	end
 
 	if state == EvolveResult.Intersection then
-		local penetrationVector, penetrationDepth = getCorrectionVector(data.simplex, objectA, objectB)
+		local penetrationVector, penetrationDepth = getCorrectionVector(data.simplex, objectA, objectB, origin)
 
 		if typeof(penetrationDepth) ~= "number" then
 			penetrationDepth = 0

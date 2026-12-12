@@ -1,21 +1,25 @@
 --!native
 --!optimize 2
-return function(object, direction)
+-- With an origin the point is returned relative to it. A circle adds its radius to its centre, and
+-- far from (0, 0) that sum loses the decimals the collision solver needs. Measured from a nearby
+-- origin it keeps them.
+return function(object, direction, origin)
 	if object.shape == "circle" then
+		local centre = if origin then object.centre - origin else object.centre
 		if direction.X == 0 and direction.Y == 0 then
-			return object.centre
+			return centre
 		end
 
 		local unitDirection = direction.Unit
 		if unitDirection.X == 0 and unitDirection.Y == 0 then
-			return object.centre
+			return centre
 		end
 
-		return object.centre + object.radius * unitDirection
+		return centre + object.radius * unitDirection
 	end
 
 	if not object.area or #object.area == 0 then
-		return object.centre
+		return if origin then object.centre - origin else object.centre
 	end
 
 	local furthestDistance = -math.huge
@@ -30,5 +34,5 @@ return function(object, direction)
 		end
 	end
 
-	return furthestVertex
+	return if origin then furthestVertex - origin else furthestVertex
 end
