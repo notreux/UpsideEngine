@@ -15,6 +15,35 @@ Upside Engine It's a 2d framework that lets you create amazing games with ease. 
 ### WARNING
 Some Upside Engine features may not work if you don't have [EditableImages](https://create.roblox.com/docs/es-es/reference/engine/classes/EditableImage) enabled in your game
 
+# Changelog v3.4.1
+
+## Summary
+
+Release about the types and the events. The Luau and TypeScript declarations say what every property, method and event really holds, so a strict script or a roblox-ts project that uses the engine is checked against the engine as it is. Waiting for an event no longer disturbs the script afterwards.
+
+---
+
+### Fixed
+
+- Fixed `Connection:Wait` with a time resuming the script later when the event came first: a `task.wait` or a wait for another event that was running by then ended early, with nothing.
+- Fixed listeners not being called after the listeners around them were disconnected.
+- Fixed a script that waits again for the same event getting the same event twice.
+- Fixed errors raised by a script after `Connection:Wait` being lost. They are reported in the output like any other.
+- Fixed `TextTag.DisplayMode` doing nothing when it was set: only `SetDisplayMode` had an effect, and the property always said `"letter"`.
+- Fixed the properties that the declarations gave as an empty table, as `Instance` or as a type that did not exist. They have the type of what they hold.
+- Fixed `On` and `Once` only accepting listeners without parameters.
+- Fixed the declarations of `Scene:GetTaggedObjects`, which returns the objects, of `Scene:Raycast`, which returns nothing when the ray hits no object, and of `Connection:Wait`, which returns what the event was fired with.
+- Fixed the methods of `TextTag` and `TextTagService` having no types.
+- Fixed the errors that the TypeScript declarations had of their own.
+
+### Changed
+
+- The declarations and the pages of the documentation are written from the source of each class, so they say the same.
+- In TypeScript the engine is declared with `export =`, as the module returns it, and `On` and `Once` know what each documented event gives to its listener.
+- A class in Luau only declares what it adds to its ancestor, which the new type solver needs to tell the methods apart.
+
+---
+
 # Changelog v3.4.0
 
 ## Summary
