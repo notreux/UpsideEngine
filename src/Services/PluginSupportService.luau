@@ -26,6 +26,13 @@ local MAX_DEPTH = 64
 -- don't know it take it for an object of a class that does not exist and skip it
 local REFERENCE = "@Ref"
 
+-- Written in every stored scene, under a name that the loading skips (the versions of the engine
+-- before 3.4 keep it as a field of the scene that nothing reads). Since 2 the values that a new object
+-- has anyway are not stored, so what a scene means depends on those values: the day one of them
+-- changes this number goes up, and the loading gives the data that has a lower one what the value
+-- was before
+local FORMAT = 2
+
 -- State of a running game and things that every object builds for itself, neither saved nor loaded
 local transient = {
 	EventsStorage = true,
@@ -57,6 +64,14 @@ local childProperties = {
 -- on every save, a scene that fails to load must not be erased by the next save
 local unloaded = {}
 local loadedClasses = {}
+
+-- What a table that was read stands for: an object, or the properties of an instance. Anything else
+-- is plain data, which is stored whole or not at all
+local OBJECT, INSTANCE = 1, 2
+local kinds = setmetatable({}, { __mode = "k" })
+
+-- What was read from a new object of every class, false for a class that cannot be built
+local defaults = {}
 
 function pluginSupportService.new()
 	local self = eventEmitter.new()
@@ -217,6 +232,7 @@ local function readInstance(instance, owner, index, state)
 
 	local result = {}
 	local isGui = instance:IsA("GuiObject")
+	kinds[result] = INSTANCE
 
 	if isGui then
 		readProperties(instance, properties.Instance, result)
@@ -234,6 +250,7 @@ local function readInstance(instance, owner, index, state)
 		local child = instance:FindFirstChild(name)
 		if child then
 			result[name] = {}
+			kinds[result[name]] = INSTANCE
 			readProperties(child, list, result[name])
 		end
 	end
@@ -241,17 +258,65 @@ local function readInstance(instance, owner, index, state)
 	return result
 end
 
+-- Whether somebody gave the object a name. Until then it has one that is made out of its id
+local function hasOwnName(stored)
+	return stored.Name ~= "unamed-" .. tostring(stored.Id)
+end
+
+-- Whether two values that were read are the same. Two objects are when they only differ in who they
+-- are: every object is built with an id of its own, and a name made out of it
+local function isSame(value, other)
+	if typeof(value) ~= "table" or typeof(other) ~= "table" then
+		return value == other
+	end
+
+	local bothObjects = kinds[value] == OBJECT and kinds[other] == OBJECT
+	local unnamed = bothObjects and not hasOwnName(value) and not hasOwnName(other)
+
+	for index, child in next, value do
+		if bothObjects and (index == "Id" or (unnamed and index == "Name")) then
+			continue
+		elseif not isSame(child, other[index]) then
+			return false
+		end
+	end
+
+	for index in next, other do
+		if value[index] == nil then
+			return false
+		end
+	end
+
+	return true
+end
+
+-- Whether nothing was left of an object but who it is
+local function isBare(left)
+	for index in next, left do
+		if index ~= "Id" and index ~= "ClassName" and (index ~= "Name" or hasOwnName(left)) then
+			return false
+		end
+	end
+
+	return true
+end
+
+-- Reads everything that is stored of an object, and of whatever it holds
 local function serialize(source, state, depth)
 	assert(depth <= MAX_DEPTH, "the data is nested too deep")
 
 	local saved = state.copies[source]
 	if saved then
-		return clone(saved)
+		return saved
 	end
 
 	local result = {}
 	local object = isObject(source)
 	state.stack[source] = true
+
+	if object then
+		kinds[result] = OBJECT
+	end
 
 	for index, value in next, source do
 		local indexType = typeof(index)
@@ -288,6 +353,123 @@ local function serialize(source, state, depth)
 	return result
 end
 
+-- What is read from a new object of a class. It is built once, read and destroyed
+local function getDefault(className)
+	local known = defaults[className]
+	if known ~= nil then
+		return known
+	end
+
+	local class = findClass(className)
+	if not class then
+		defaults[className] = false
+		return false
+	end
+
+	local default = false
+	local existing = {}
+
+	for id in next, objects do
+		existing[id] = true
+	end
+
+	-- Built in one go or not used at all. While a constructor waits for something other objects are
+	-- made, and they could not be told apart from the ones that are made along with this one
+	local thread = coroutine.create(class.new)
+	local built, object = coroutine.resume(thread)
+
+	if coroutine.status(thread) ~= "dead" then
+		defaults[className] = false
+		return false
+	end
+
+	if built and isObject(object) then
+		local state = {
+			stack = {},
+			copies = {},
+			owners = {},
+		}
+
+		-- Everything is read from its instance and from the ones of the objects that it comes with,
+		-- the same that is read from an object of a scene
+		for _, part in collectObjects(object) do
+			if typeof(rawget(part, "Instance")) == "Instance" then
+				state.owners[part.Instance] = part
+			end
+		end
+
+		local sucess, stored = pcall(serialize, object, state, 0)
+		if sucess then
+			default = stored
+		end
+
+		unloadObject(object)
+	end
+
+	-- What was made along with it and nothing holds, like the connections to its own events
+	for id, made in next, objects do
+		if not existing[id] then
+			destroyObject(made)
+		end
+	end
+
+	defaults[className] = default
+	return default
+end
+
+-- Takes out of what was read everything that there is no need to store, because whoever loads the
+-- data has it before reading a single value: every version of the engine builds the object first and
+-- then gives it what is stored. `base` is what was read from the object that is in that place when
+-- the loading gets there. Without it nothing is known about the place, and everything is kept
+local function compact(stored, base, members)
+	local result = {}
+	local kind = kinds[stored]
+
+	for index, value in next, stored do
+		local known = if base then base[index] else nil
+
+		if typeof(value) ~= "table" then
+			local isIdentity = kind == OBJECT and (index == "Id" or index == "ClassName")
+			if base == nil or isIdentity or value ~= known then
+				result[index] = value
+			end
+
+			continue
+		end
+
+		local childKind = kinds[value]
+		if childKind == OBJECT then
+			local isMember = members[value.Id] == true
+			local alike = typeof(known) == "table" and kinds[known] == OBJECT and known.ClassName == value.ClassName
+			local start = nil
+
+			if alike then
+				-- The object that a new one of the class comes with stays in that place and takes the data
+				start = known
+			elseif base ~= nil or kind ~= OBJECT or isMember then
+				-- A new object of its class is built for it. The objects of the scene are stored in more
+				-- places than the one that counts, for the versions of the engine that build one in each
+				start = getDefault(value.ClassName) or nil
+			end
+
+			-- An object of the scene is always written, even with nothing to say: it tells which one it is
+			local left = compact(value, start, members)
+			if isMember or not alike or not isBare(left) then
+				result[index] = left
+			end
+		elseif childKind == INSTANCE then
+			local left = compact(value, if kinds[known] == INSTANCE then known else nil, members)
+			if base == nil or next(left) ~= nil then
+				result[index] = left
+			end
+		elseif base == nil or not isSame(value, known) then
+			result[index] = compact(value, nil, members)
+		end
+	end
+
+	return result
+end
+
 local function serializeScene(scene)
 	local state = {
 		stack = {},
@@ -295,14 +477,24 @@ local function serializeScene(scene)
 		owners = {},
 	}
 
+	local members = {}
 	local content = typeof(scene.Objects) == "table" and scene.Objects.Content
+
 	for _, object in next, content or {} do
-		if isObject(object) and typeof(object.Instance) == "Instance" then
+		if not isObject(object) then
+			continue
+		end
+
+		members[object.Id] = true
+		if typeof(object.Instance) == "Instance" then
 			state.owners[object.Instance] = object
 		end
 	end
 
-	return serialize(scene, state, 0)
+	local stored = compact(serialize(scene, state, 0), nil, members)
+	stored.__Format = FORMAT
+
+	return stored
 end
 
 --------------------------------------------------------------------------------------------------------
