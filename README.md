@@ -15,6 +15,30 @@ Upside Engine It's a 2d framework that lets you create amazing games with ease. 
 ### WARNING
 Some Upside Engine features may not work if you don't have [EditableImages](https://create.roblox.com/docs/es-es/reference/engine/classes/EditableImage) enabled in your game
 
+# Changelog v3.4.2
+
+## Summary
+
+Bugfix release about what happens while an event is being fired. A listener or a wait that is added from a listener of the same event gets the next event, instead of the one that is being fired.
+
+---
+
+### Fixed
+
+- Fixed a listener that is added from another listener of the same event being called in the same fire. A listener that always added another one never ended.
+- Fixed `Connection:Wait` returning at once, with the event that was being fired, when it was called from a listener of that event.
+- Fixed `Once` listeners that take their time being called again by the events fired meanwhile.
+- Fixed `Connection:Disconnect` removing the listener of another connection when its own was already gone, as with the connection of a `Once` that was already called.
+- Fixed `Fire` raising an error when a script that was waiting for the event had been resumed by something else.
+- Fixed `Connection:Disconnect` raising an error when it was called a second time.
+- Fixed the warning for a listener that fails losing or cutting its message. It shows the whole error.
+
+### Changed
+
+- An event does not use the id of a listener again. `Event` has `LastId`, the id of the last listener that was added.
+
+---
+
 # Changelog v3.4.1
 
 ## Summary
