@@ -155,11 +155,8 @@ end)
 --[[={
 	@desc This class is used for the client replication
 	@about
-		@Content The content of the request
-		@ClientId The UserId of the client which sent the request if exists 
-	@events
-		@Build Params -> [BaseObject](BaseObject.md)
-		Fired when a request is accepted and the object to be replicated is being built
+		@Content {RequestContent} The content of the request
+		@ClientId {number?} The UserId of the client which sent the request if exists 
 }=]]
 
 return setmetatable(request, eventEmitter)

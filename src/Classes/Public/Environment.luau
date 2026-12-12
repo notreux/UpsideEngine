@@ -204,6 +204,7 @@ end
 --[[={
 	@desc This class is used to storage objects and interact with them in an easier way
 	@about
+		@Content {Dictionary<string, any>} This dictionary stores the objects of the environment by their index
 		@Count The amount of objects in this environment
 }=]]
 

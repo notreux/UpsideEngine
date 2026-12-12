@@ -46,7 +46,7 @@ end
 ```
 
 	@about
-		@AuthorityAssignments A table that stores the authority assignments for objects, indexed by object Id
+		@AuthorityAssignments {Dictionary<string, AuthorityType>} A table that stores the authority assignments for objects, indexed by object Id
 }=]]
 
 return setmetatable(authorityService, eventEmitter).new() :: AuthorityService

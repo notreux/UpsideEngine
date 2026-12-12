@@ -184,8 +184,10 @@ end
 --[[={
 	@desc This class is used to create a basic object, without physics or animations
 	@about
+		@Instance {ImageLabel} The image label which shows the object
 		@ChromaticAberrationPoint This is the point which is being used as reference for the chromatic aberration
-		@ChromaticAberration The instances which makes the chromatic aberration effect
+		@ChromaticAberration {Dictionary<string, ImageLabel>} The instances which makes the chromatic aberration effect
+		@ChromaticAberrationConnection {RBXScriptConnection | false} The connection which keeps the chromatic aberration up to date, false when there is none
 		@Shader Is the shader of the object
 }=]]
 

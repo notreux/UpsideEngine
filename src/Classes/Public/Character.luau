@@ -82,6 +82,9 @@ end
 		@WalkSpeed The walk speed of the character
 		@JumpPower The jump power of the character
 		@IsJumping Set to true when the character is jumping
+	@events
+		@Died {() -> ()} Fired when the health of the character is updated to 0 or less
+		@HealthChanged {() -> ()} Fired when the health of the character is updated and the character is still alive
 }=]]
 
 return setmetatable(character, sprite)

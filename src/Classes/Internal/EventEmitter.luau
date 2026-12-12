@@ -45,7 +45,7 @@ end
 	@link Connection.md
 }=]]
 
-function eventEmitter:On(name: string, callback: () -> any): Connection
+function eventEmitter:On(name: string, callback: (...any) -> ...any): Connection
 	local event = getEvent(self.EventsStorage, name)
 	local id = #event.Functions + 1
 
@@ -70,7 +70,7 @@ end
 	@desc Executes the provided function when the specified event gets fired, but only once
 	@link Connection.md
 }=]]
-function eventEmitter:Once(name: string, callback: () -> any): Connection
+function eventEmitter:Once(name: string, callback: (...any) -> ...any): Connection
 	local event = getEvent(self.EventsStorage, name)
 	local id = #event.Functions + 1
 
@@ -109,7 +109,9 @@ end
 --[[={
 	@desc The event emitter is used to manage the events of a class
 	@about
-		@EventsStorage This table store all the events of the class
+		@EventsStorage {Dictionary<string, Event>} This table store all the events of the class
+	@events
+		@Destroy {() -> ()} Fired when the object is being destroyed, before its content is cleared
 }=]]
 
 return setmetatable(eventEmitter, baseClass)

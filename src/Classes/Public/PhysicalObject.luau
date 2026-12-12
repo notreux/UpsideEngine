@@ -63,8 +63,8 @@ end
 --[[={
 	@desc This class is used to create objects with physics
 	@about
-		@Collisions This table stores all the active collisions
-		@CollisionBlacklist This dictionary stores all the blacklisted objects, to blacklist an object do it like this:
+		@Collisions {Dictionary<string, boolean>} This table stores all the active collisions
+		@CollisionBlacklist {Dictionary<string, boolean>} This dictionary stores all the blacklisted objects, to blacklist an object do it like this:
 		```lua
 		CollisionBlacklist[object.Id] = true
 		```
@@ -88,9 +88,9 @@ end
 		@AngularStiffness How strongly the object snaps to stable angles when grounded. Higher = faster settling, lower = more wobbly. Set to 0 to disable auto-stabilization.
 		@Torque The rotational force applied to the object this frame.
 	@events 
-		@Collision Params -> [PhysicalObject](PhysicalObject.md)
+		@Collision {(object: PhysicalObject) -> ()} Params -> [PhysicalObject](PhysicalObject.md)
 		This event is fired when the object collides with other object
-		@CollisionEnd Params -> [PhysicalObject](PhysicalObject.md)
+		@CollisionEnd {(object: PhysicalObject) -> ()} Params -> [PhysicalObject](PhysicalObject.md)
 		This event is fired when the object finish the collision with other object
 }=]]
 

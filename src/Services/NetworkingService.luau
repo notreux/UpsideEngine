@@ -100,9 +100,7 @@ function networkingService:Replicate(object: BaseObject)
 end
 
 --[[={
-	@desc Replicates an object and each change on it, and returns the connections that detect each change of the object
-	@link Connection.md
-	@tsreturns LuaTuple<[Connection, Connection]>
+	@desc Replicates an object and each change on it, and returns the connection that detects the changes of the object
 }=]]
 
 function networkingService:ReplicateOnChange(object: BaseObject): RBXScriptConnection
@@ -117,17 +115,19 @@ end
 --[[={
 	@desc This class is used to replicate objects to other clients, for example the player character
 	@about
-		@PlayersData Dictionary containing the replicated objects for each client (keyed by UserId)
+		@PlayersData {Dictionary<number, Dictionary<string, BaseObject>>} Dictionary containing the replicated objects for each client (keyed by UserId)
 		@DestroyObjectsOnLeave If true, destroys replicated objects from other clients when they leave
 		@ReplicationPerSecond Specifies the number of replication requests per second to send when using ReplicateOnChange
-		@ReplicationTarget Table of objects from other clients currently targeted for replication
-		@Pending Table of pending replication requests
+		@ReplicationTarget {{ [BaseObject]: Dictionary<string, any> }} Table of objects from other clients currently targeted for replication
+		@Pending {Dictionary<string, { ClientId: number?, Content: RequestContent }>} Table of pending replication requests
 		@ServerReplication Boolean that determines if server-side replication is enabled, true by default
-		@RequestsCache Cache storing replication requests indexed by client (UserId)
-		@Cache Dictionary storing cached object data to optimize replication by detecting changes
+		@RequestsCache {Dictionary<number, Dictionary<string, RequestContent>>} Cache storing replication requests indexed by client (UserId)
+		@Cache {Dictionary<string, RequestContent>} Dictionary storing cached object data to optimize replication by detecting changes
 	@events
-		@ReplicationRequest Params -> [Request](Request.md) 
+		@ReplicationRequest {(request: Request) -> ()} Params -> [Request](Request.md) 
 		Fired when a request is received by the client
+		@Build {(object: BaseObject) -> ()} Params -> [BaseObject](BaseObject.md) 
+		Fired when a request is accepted and the object to be replicated is being built
 }=]]
 
 return setmetatable(networkingService, eventEmitter).new()

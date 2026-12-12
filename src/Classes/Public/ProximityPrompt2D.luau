@@ -72,9 +72,19 @@ function proximityPrompt2d.new(): ProximityPrompt2D
 	return setmetatable(self, proximityPrompt2d)
 end
 
+--[[={
+	@desc Places the prompt inside the provided object, so it follows the object
+	@link void.link
+}=]]
+
 function proximityPrompt2d:Attach(object: StaticObject)
 	self.Instance.Parent = object.Instance
 end
+
+--[[={
+	@desc Takes the prompt out of the object it was attached to and places it back in its scene
+	@link void.link
+}=]]
 
 function proximityPrompt2d:Detach()
 	local scene = SceneManager:Get(self.Scene)
@@ -102,8 +112,8 @@ end
 		If set to false, the prompt will be shown as long as it is within range, regardless of other nearby prompts.
 		The property is enabled by default
 	@events
-		@Triggered Fired when the proximity prompt is triggered. This occurs when the player begins interacting with the prompt.
-		@TriggerEnded Fired when the proximity prompt interaction ends. This occurs when the player releases the interaction.
+		@Triggered {() -> ()} Fired when the proximity prompt is triggered. This occurs when the player begins interacting with the prompt.
+		@TriggerEnded {() -> ()} Fired when the proximity prompt interaction ends. This occurs when the player releases the interaction.
 }=]]
 
 return setmetatable(proximityPrompt2d, Sprite)

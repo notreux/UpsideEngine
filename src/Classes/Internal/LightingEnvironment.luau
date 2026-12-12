@@ -136,6 +136,7 @@ end
 --[[={
 	@desc This class is one of the most important components of a scene, is used to manage everything related with the light 
 	@about
+		@Instance {Frame} The frame where the lights and the darkness of the scene are drawn
 		@AmbientColor This is the color of every pixel of the ambient, we can say is the darkness color
 		@AmbientTransparency This is the transparency of the ambient, we can say is the darkness transparency
 		@UpdateFrequency This is the seconds between every update of the pixels in the screen

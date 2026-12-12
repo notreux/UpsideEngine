@@ -75,14 +75,14 @@ function sprite:Stop()
 end
 
 --[[={
-	@desc This class is used to play sounds
+	@desc This class is used to create animated objects, its animations are played from sprite sheets or from lists of images
 	@about
 		@IsPlaying Indicates if the sprite is playing
-		@Sprites This table stores all sprite sheets and sprite lists 
+		@Sprites {Dictionary<string, SpriteAnimation>} This table stores all sprite sheets and sprite lists 
 		@SecondsPerFrame This is the time to wait between frame and frame
 		@Active This table stores information about the active spritesheet
 	@events
-		@FrameChanging This event is fired before the current frame changes, it will provide the new frame position as a Vector2
+		@FrameChanging {(frame: Vector2) -> ()} This event is fired before the current frame changes, it will provide the new frame position as a Vector2
 }=]]
 
 return setmetatable(sprite, physicalObject)

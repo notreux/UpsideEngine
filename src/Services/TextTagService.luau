@@ -10,12 +10,26 @@ function TextTagService.new()
 	return setmetatable(self, TextTagService)
 end
 
-function TextTagService:AddTextTag(textTag)
+--[[={
+	@desc Registers a text tag, so the reactive labels can use it by its tag name
+	@link void.link
+}=]]
+function TextTagService:AddTextTag(textTag: TextTag)
 	self.TextTags[textTag.TagName] = textTag
 end
 
-function TextTagService:RemoveTextTag(textTag)
+--[[={
+	@desc Removes a text tag from the registered ones
+	@link void.link
+}=]]
+function TextTagService:RemoveTextTag(textTag: TextTag)
 	self.TextTags[textTag.TagName] = nil
 end
+
+--[[={
+	@desc This service stores the text tags which the reactive labels use to style and animate their text
+	@about
+		@TextTags {Dictionary<string, TextTag>} This dictionary stores the registered text tags by their tag name
+}=]]
 
 return setmetatable(TextTagService, BaseClass).new()

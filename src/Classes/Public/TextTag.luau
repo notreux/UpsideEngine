@@ -21,7 +21,7 @@ end
 	@desc Sets the tag name and updates its registration in TextTagService.
 	@link void.md
 }=]]
-function TextTag:SetTagName(tagName)
+function TextTag:SetTagName(tagName: string)
 	assert(type(tagName) == "string", "Tag name must be a string.")
 	self.TagName = tagName
 	TextTagService:RemoveTextTag(self)
@@ -32,7 +32,7 @@ end
 	@desc Sets the display mode with validation.
 	@link void.md
 }=]]
-function TextTag:SetDisplayMode(displayMode)
+function TextTag:SetDisplayMode(displayMode: "letter" | "word")
 	assert(displayMode == "letter" or displayMode == "word", "Invalid display mode. Use 'letter' or 'word'.")
 	self.displayMode = displayMode
 end
@@ -41,7 +41,7 @@ end
 	@desc Assigns a custom render function.
 	@link void.md
 }=]]
-function TextTag:SetRenderFunction(renderFunction)
+function TextTag:SetRenderFunction(renderFunction: (label: TextLabel, index: number, args: Dictionary<string, any>) -> ())
 	assert(type(renderFunction) == "function", "Render function must be a function.")
 	self.renderFunction = renderFunction
 end
@@ -58,7 +58,7 @@ end
 	@desc Class representing a text tag for UpsideEngine.
 	@about
 		@TagName The tag name that defines a rendering style.
-		@DisplayMode Display mode, either "letter" (character by character) or "word" (word by word).
+		@DisplayMode {"letter" | "word"} Display mode, either "letter" (character by character) or "word" (word by word).
 		@TypingSoundId The sound asset ID played during typing.
 		@TypingSoundVolume Volume of the typing sound.
 		@WordsPerSecond Typing speed expressed in words per second.

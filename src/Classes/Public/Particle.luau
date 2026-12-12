@@ -75,6 +75,11 @@ function particle:SetMaxRate(maxRate: number)
 	self.MaxRate = maxRate
 end
 
+--[[={
+	@desc Sets the rotation in degrees which is applied to the direction of the emission
+	@link void.link
+}=]]
+
 function particle:SetRotation(rotation: number)
 	assert(type(rotation) == "number", "Rotation must be a number (degrees)")
 	self.Rotation = rotation

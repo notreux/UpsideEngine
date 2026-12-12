@@ -8,7 +8,7 @@ local shaderEnvironment = {}
 shaderEnvironment.__index = shaderEnvironment
 shaderEnvironment.__iter = environment.__iter
 
-function shaderEnvironment.new(): ObjectEnvironment
+function shaderEnvironment.new(): ShaderEnvironment
 	local self = environment.new()
 	self:SetClassName(script.Name)
 

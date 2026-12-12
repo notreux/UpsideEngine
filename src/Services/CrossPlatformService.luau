@@ -197,16 +197,19 @@ end)
 	@about
 		@DefaultControllersEnabled Defines if the default movement system is enabled
 		@SideView Defines if the character is going to be seen from the side or from the top
-		@Character This is the character which is going to be tracked by the camera
+		@Character {Character?} This is the character which is going to be tracked by the camera
+		@CharacterDestroyConnection {Connection?} The connection which detects when the character is destroyed
 		@StickSensibility This is the sensibility of the sticks in mobile and in game controllers
 		@Configs This table stores the default controllers
 	@events
-		@InputBegin Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) 
+		@InputBegin {(input: UpsideEngineInput) -> ()} Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) 
 		Fired when one of the keys/sticks in the configuration is pressed/moved
-		@InputChange Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) 
+		@InputChange {(input: UpsideEngineInput) -> ()} Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) 
 		Fired when the an active input change its value, for example the position of a stick
-		@InputEnd Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) 
+		@InputEnd {(input: UpsideEngineInput) -> ()} Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) 
 		Fired when one of the keys/sticks in the configuration finish to be pressed/moved
+		@CharacterDestroy {(character: Character) -> ()} Params -> [Character](Character.md) 
+		Fired when the character of the player is destroyed
 }=]]
 
 return setmetatable(crossPlatformService, eventEmitter).new()

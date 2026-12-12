@@ -97,7 +97,7 @@ local function validateTags(s: string): boolean
 	return #stack == 0
 end
 
-function reactiveLabel.new(): Sound
+function reactiveLabel.new(): ReactiveLabel
 	local self = baseObject.new("Frame")
 	self:SetClassName(script.Name)
 	self.Font = Enum.Font.Arial
@@ -328,6 +328,7 @@ end
 --[[={
 	@desc UI element that renders text with a typewriter effect, text animations and supports roblox rich text. 
 	@about
+		@Instance {Frame} The frame which contains the rendered text.
 		@Text The text content to be rendered.
 		@Font The font used for displaying text.
 		@FontSize The font size of the text.

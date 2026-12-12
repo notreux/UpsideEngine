@@ -80,9 +80,11 @@ end
 --[[={
 	@desc This class is used to play sounds
 	@about
-		@Subject This table stores all the objects in the scene
-		@Range This is the SoundEnvironment of the scene
-		@MaxVolume This is the ParticleEnvironment of the scene
+		@Instance {RobloxSound} The roblox sound which is played
+		@SubjectDestroyConnection {Connection?} The connection which detects when the subject is destroyed
+		@Subject The object which emits the sound, the volume depends on how far it is from the subject of the camera
+		@Range The distance in pixels from which the sound cannot be heard
+		@MaxVolume The volume of the sound when it is heard from its subject
 		@DistanceFading The volume will depend on the player distance
 }=]]
 

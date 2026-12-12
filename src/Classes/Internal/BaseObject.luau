@@ -72,7 +72,7 @@ end
 		@Instance The object instance
 		@Scene The object scene ID
 		@InstanceType The class name of the object instance
-		@Tags This table stores all the tags of the object
+		@Tags {Dictionary<string, boolean>} This table stores all the tags of the object
 }=]]
 
 return setmetatable(baseObject, eventEmitter)

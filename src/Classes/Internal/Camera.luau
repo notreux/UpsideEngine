@@ -110,6 +110,8 @@ end
 --[[={
 	@desc This class is included on every scene, it's used to move you around the scene
 	@about
+		@Instance {Frame} The frame which contains the objects of the scene, the camera moves it to show another part of the scene
+		@SubjectDestroyConnection {Connection?} The connection which detects when the subject is destroyed
 		@Subject This property defines the object which is going to follow the camera
 		@OffsetPosition This property serves to move as many pixels as you want the camera to adjust it to a desired position
 		@LocalPosition This property is used to move the camera internally

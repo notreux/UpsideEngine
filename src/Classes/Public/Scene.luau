@@ -131,7 +131,7 @@ end
 	@link array.link
 }=]]
 
-function scene:GetTaggedObjects(tag: string): Array<string>
+function scene:GetTaggedObjects(tag: string): Array<BaseObject>
 	local Taggeds = {}
 
 	for _, object in self.Objects do
@@ -148,7 +148,7 @@ end
 	@link /documentation/datatypes/Raycast2DResult.html
 }=]]
 
-function scene:Raycast(info: Raycast2dParams): Raycast2dResult
+function scene:Raycast(info: Raycast2dParams): Raycast2dResult?
 	local isBlackList = info.FilterType == "Blacklist"
 	local intersections = {}
 
@@ -233,6 +233,7 @@ end
 --[[={
 	@desc This class is useful to have a workspace and manage your project more easily
 	@about
+		@Instance {Folder} The folder which contains the instances of the scene
 		@OnlyTrackVisible This property defines whether physics should be calculated only for visible objects
 		@Objects This environment stores all the objects in the scene
 		@Camera The scene camera

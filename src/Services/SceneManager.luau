@@ -39,12 +39,12 @@ end
 --[[={
 	@desc This class save and build the engine data
 	@about
-		@Scenes	This dictionary stores all the scenes
-		@ActiveScenes This dictionary stores all the active scenes
+		@Scenes {Dictionary<string, Scene>} This dictionary stores all the scenes
+		@ActiveScenes {Dictionary<string, Scene>} This dictionary stores all the active scenes
 	@events
-		@SceneLoaded Params -> [Scene](Scene.md) 
+		@SceneLoaded {(scene: Scene) -> ()} Params -> [Scene](Scene.md) 
 		Fired when a scene is loaded
-		@SceneUnloaded Params -> [Scene](Scene.md) 
+		@SceneUnloaded {(scene: Scene) -> ()} Params -> [Scene](Scene.md) 
 		Fired when a scene is unloaded
 }=]]
 

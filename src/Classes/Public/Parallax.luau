@@ -72,6 +72,7 @@ end
 --[[={
 	@desc This class is used to create inmersive backgrounds
 	@about
+		@Instance {Frame} The frame which contains the tiles of the background
 		@CanvasSize Defines the image zoom, if the value is 1X, 1Y it will see the whole image as expected, if you set it to 2X, 2Y you only will be able see half of the image
 		@Offset Defines the scroll position of the parallax object
 		@Track Defines if Update method should be called automatically
