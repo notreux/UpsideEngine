@@ -17,6 +17,7 @@ local props = {
 		-- Physical Object
 		"Collisions",
 		"IsGrounded",
+		"__subpixel",
 
 		-- Sprite
 		"Active",

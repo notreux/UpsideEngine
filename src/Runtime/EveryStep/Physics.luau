@@ -1,7 +1,6 @@
 --!native
 --!optimize 2
 local upsideEngine = script.Parent.Parent.Parent
-local ToUDim2 = require(script.Parent.Parent.Parent.Lib.Util.DataType.ToUDim2)
 local getCollidingObjects = require(script.Parent.Parent.Parent.Lib.Util.Geometry.GetCollidingObjects)
 local SpatialGrid = require(script.Parent.Parent.Parent.Lib.Util.Geometry.SpatialGrid)
 local crossPlatformService = require(script.Parent.Parent.Parent.Services.CrossPlatformService)
@@ -23,6 +22,15 @@ local function emit(self, meta, active)
 	self:Fire(eventName, meta)
 end
 
+-- While a step could only move whole pixels every object lost about half a pixel per step, so jumps
+-- and falls were shorter than these numbers said. Gravity and the jump impulse are tuned to what was
+-- really on screen: with 150 of JumpPower a jump is still about 235 pixels high and lasts 0.75 seconds.
+local GRAVITY_SCALE = 85
+local FORCE_SCALE = 10
+
+-- Buoyancy was balanced against a gravity scale of 100, it follows the scale so objects float the same
+local BUOYANCY_SCALE = GRAVITY_SCALE / 100
+
 function applyBuoyancy(scene, object, fluid)
 	local height = object.Instance.AbsoluteSize.Y
 	local bottom = object.Instance.AbsolutePosition.Y + height
@@ -36,15 +44,12 @@ function applyBuoyancy(scene, object, fluid)
 	end
 
 	local tideEffect = fluid.WavesAmplitude * (math.sin(fluid.WavesSpeed * os.clock()))
-	local buoyancyForce = fluid.Density * submergedRatio * height * scene.Gravity.Y + tideEffect
+	local buoyancyForce = fluid.Density * submergedRatio * height * scene.Gravity.Y * BUOYANCY_SCALE + tideEffect
 	local dragForce = -fluid.Viscosity * object.Velocity
 
 	object:ApplyForce(Vector2.new(0, -buoyancyForce))
 	object:ApplyForce(dragForce)
 end
-
-local GRAVITY_SCALE = 100
-local FORCE_SCALE = 10
 
 local function update(scene, object, deltaTime)
 	if object.Anchored then
@@ -178,7 +183,18 @@ return function(scene, deltaTime)
 
 		local moveVector = Vector2.new(posX + negX, posY + negY)
 		object.IsGrounded = grounded
-		instance.Position += ToUDim2(velocity - moveVector)
+
+		-- UDim offsets are whole pixels and a step moves less than one pixel most of the time, so the
+		-- fraction is carried to the next step instead of being lost. Truncating (not rounding) keeps
+		-- an object resting on a half pixel from flickering between two positions.
+		local pending = velocity - moveVector + (object.__subpixel or Vector2.zero)
+		local stepX, restX = math.modf(pending.X)
+		local stepY, restY = math.modf(pending.Y)
+		object.__subpixel = Vector2.new(restX, restY)
+
+		if stepX ~= 0 or stepY ~= 0 then
+			instance.Position += UDim2.fromOffset(stepX, stepY)
+		end
 
 		local vx, vy = object.Velocity.X, object.Velocity.Y
 		if moveVector.X * vx > 0 then vx = 0 end

@@ -20,12 +20,17 @@ local actions = {
 
 local lastAction = ""
 
+-- A press shorter than a frame is released before the next physics step reads the actions,
+-- it is kept here until that step so the jump is not lost
+local jumpRequested = false
+
 local function resetActions()
 	for action in actions do
 		actions[action] = false
 	end
 
 	lastAction = ""
+	jumpRequested = false
 end
 
 local directions = {
@@ -48,7 +53,9 @@ local function onUserInput(state, input)
 	end
 
 	actions[action] = begin
-	return
+	if begin and action == "up" then
+		jumpRequested = true
+	end
 end
 
 local function getStickDirection(position, config)
@@ -114,14 +121,23 @@ local function mobileSetup()
 		Value = 5,
 	}
 
-	inputSetup(jumpButton, function()
-		inputDetector({
-			Position = Vector2.zero,
-			UserInputState = Enum.UserInputState.Begin,
-			UserInputType = Enum.UserInputType.InputMethod,
-			KeyCode = jumpKeyCode,
-		})
-	end)
+	-- Every event reports its own state, releasing the button has to end the action as a key does
+	local jumpStates = {
+		Began = Enum.UserInputState.Begin,
+		Changed = Enum.UserInputState.Change,
+		Ended = Enum.UserInputState.End,
+	}
+
+	for event, state in jumpStates do
+		jumpButton["Input" .. event]:Connect(function()
+			inputDetector({
+				Position = Vector2.zero,
+				UserInputState = state,
+				UserInputType = Enum.UserInputType.InputMethod,
+				KeyCode = jumpKeyCode,
+			})
+		end)
+	end
 
 	local changed = false
 	local base = Vector2.new(17, 17)
@@ -191,9 +207,29 @@ local function animationPlayer(character, sideView)
 	character:Play(animation)
 end
 
+-- Both are tuned so the default character keeps the feel it had while a step could only move whole
+-- pixels: 150 of WalkSpeed is about 500 pixels per second, and once the keys are released the character
+-- stops within some 90 pixels instead of creeping for a second until friction ends its speed
+local WALK_SCALE = 3.4
+local STOP_SPEED = 140
+
+local function stopCharacter(character, sideView)
+	local velocity = character.Velocity
+	if sideView then
+		if velocity.X ~= 0 and math.abs(velocity.X) < STOP_SPEED then
+			character.Velocity = Vector2.new(0, velocity.Y)
+		end
+	elseif velocity ~= Vector2.zero and velocity.Magnitude < STOP_SPEED then
+		character.Velocity = Vector2.zero
+	end
+end
+
 local function characterController(character, sideView)
 	local velocity = Vector2.zero
-	if actions.up and sideView and character.IsGrounded then
+	local jump = actions.up or jumpRequested
+	jumpRequested = false
+
+	if jump and sideView and character.IsGrounded then
 		character:Jump()
 	end
 
@@ -207,9 +243,13 @@ local function characterController(character, sideView)
 	end
 
 	velocity = if velocity ~= Vector2.zero then velocity.Unit else velocity
-	velocity = velocity * character.WalkSpeed * 5
+	velocity = velocity * character.WalkSpeed * WALK_SCALE
 
 	if velocity == Vector2.zero then
+		if crossPlatformService.DefaultControllersEnabled then
+			stopCharacter(character, sideView)
+		end
+
 		return
 	end
 
@@ -227,7 +267,19 @@ RunService.Heartbeat:Connect(function()
 	end
 
 	animationPlayer(character, sideView)
-	characterController(character, sideView)
 end)
 
-return {}
+-- The runner calls this before every physics step: friction is applied per step, so setting the
+-- velocity once per frame made the walk speed depend on how many steps fit in a frame
+local function step()
+	local character = crossPlatformService.Character
+	if not character or not character.Instance then
+		return
+	end
+
+	characterController(character, crossPlatformService.SideView)
+end
+
+return {
+	Step = step,
+}

@@ -61,6 +61,12 @@ local function getObjectData(object, velocity)
 	local area = {}
 	local instance = object.Instance
 
+	-- __subpixel is the fraction of a pixel the physics step could not write to the instance yet
+	local subpixel = object.__subpixel
+	if subpixel then
+		velocity += subpixel
+	end
+
 	local position = toVector3(instance.AbsolutePosition + velocity)
 	local size = toVector3(instance.AbsoluteSize)
 

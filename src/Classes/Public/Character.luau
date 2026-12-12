@@ -100,7 +100,8 @@ end
 	@link void.link
 }=]]
 
-local JUMP_SCALE = 10
+-- Tuned together with the gravity scale of the physics step, see GRAVITY_SCALE there
+local JUMP_SCALE = 8.4
 
 function character:Jump(jumpPower: number?)
 	if not self.IsGrounded then
