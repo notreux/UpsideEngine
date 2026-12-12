@@ -28,8 +28,10 @@ local function cleanTrace(trace)
 end
 
 local function errorHandler(err)
-	local errData = err:split(": ")
-	local trace = debug.traceback(errData[2])
+	-- The whole message. It was cut at its first colon to leave out the place it comes from, and
+	-- that lost the messages that have no place and a part of the ones that have a colon. What is
+	-- not a message could not be shown at all
+	local trace = debug.traceback(tostring(err))
 	return cleanTrace(trace)
 end
 

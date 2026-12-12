@@ -69,6 +69,11 @@ end
 }=]]
 
 function connection:Disconnect()
+	-- Disconnected before: nothing is left in it
+	if not self.Event then
+		return
+	end
+
 	self.Active = false
 	self.Event.Functions[self.EventId] = nil
 	self:Destroy()

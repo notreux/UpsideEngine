@@ -125,6 +125,52 @@ return function()
 			expect(called).to.equal(true)
 		end)
 
+		it("can disconnect a connection more than once", function()
+			local MyEventEmitter = EventEmitter.new()
+			local connection = MyEventEmitter:On("EventName", function() end)
+
+			connection:Disconnect()
+			expect(function()
+				connection:Disconnect()
+			end).never.to.throw()
+		end)
+
+		it("says what a listener failed with and goes on with the other listeners", function()
+			local warnings = {}
+			local output = game:GetService("LogService").MessageOut:Connect(function(text, kind)
+				if kind == Enum.MessageType.MessageWarning then
+					table.insert(warnings, text)
+				end
+			end)
+
+			local MyEventEmitter = EventEmitter.new()
+			local called = false
+
+			-- A message with a colon and without the place it comes from, and an error that is
+			-- not a message
+			MyEventEmitter:On("EventName", function()
+				error("this error is expected: EventEmitter.spec checks that it is shown whole", 0)
+			end)
+			MyEventEmitter:On("EventName", function()
+				error({ expected = true })
+			end)
+			MyEventEmitter:On("EventName", function()
+				called = true
+			end)
+
+			MyEventEmitter:Fire("EventName")
+
+			task.wait(0.3)
+			output:Disconnect()
+
+			local shown = table.concat(warnings, "\n")
+			expect(called).to.equal(true)
+			expect(shown:find("this error is expected: EventEmitter.spec checks that it is shown whole", 1, true) ~= nil).to.equal(
+				true
+			)
+			expect(shown:find("error in error handling", 1, true)).to.equal(nil)
+		end)
+
 		it("forgets a script that was waiting when something else resumed it", function()
 			local MyEventEmitter = EventEmitter.new()
 			local waited
