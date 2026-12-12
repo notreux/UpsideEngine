@@ -8,6 +8,140 @@ return function()
 				MyEventEmitter:Fire("EventName", 1)
 			end).never.to.throw()
 		end)
+
+		it("keeps for the next time a listener that is added while the event is fired", function()
+			local MyEventEmitter = EventEmitter.new()
+			local calls, added = 0, 0
+
+			-- Each listener adds another one. Up to twenty, so the test ends when they are called
+			-- in the same fire
+			local function listen()
+				added += 1
+				if added > 20 then
+					return
+				end
+
+				MyEventEmitter:On("EventName", function()
+					calls += 1
+					listen()
+				end)
+			end
+
+			listen()
+
+			MyEventEmitter:Fire("EventName")
+			expect(calls).to.equal(1)
+
+			MyEventEmitter:Fire("EventName")
+			expect(calls).to.equal(3)
+		end)
+
+		it("keeps for the next time a listener of one time that listens again", function()
+			local MyEventEmitter = EventEmitter.new()
+			local calls = 0
+
+			MyEventEmitter:Once("EventName", function()
+				calls += 1
+				MyEventEmitter:Once("EventName", function()
+					calls += 1
+				end)
+			end)
+
+			MyEventEmitter:Fire("EventName")
+			expect(calls).to.equal(1)
+
+			MyEventEmitter:Fire("EventName")
+			expect(calls).to.equal(2)
+
+			MyEventEmitter:Fire("EventName")
+			expect(calls).to.equal(2)
+		end)
+
+		it("does not call a listener that another one disconnected in the same fire", function()
+			local MyEventEmitter = EventEmitter.new()
+			local called = {}
+			local second
+
+			MyEventEmitter:On("EventName", function()
+				table.insert(called, "first")
+				second:Disconnect()
+			end)
+
+			second = MyEventEmitter:On("EventName", function()
+				table.insert(called, "second")
+			end)
+
+			MyEventEmitter:On("EventName", function()
+				table.insert(called, "third")
+			end)
+
+			MyEventEmitter:Fire("EventName")
+			expect(table.concat(called, ",")).to.equal("first,third")
+		end)
+
+		it("gives the next event to a script that waits from a listener of the event", function()
+			local MyEventEmitter = EventEmitter.new()
+			local received = {}
+
+			MyEventEmitter:Once("EventName", function(value)
+				table.insert(received, "listener:" .. value)
+				table.insert(received, "wait:" .. MyEventEmitter:On("EventName"):Wait())
+			end)
+
+			MyEventEmitter:Fire("EventName", "first")
+			expect(table.concat(received, ",")).to.equal("listener:first")
+
+			MyEventEmitter:Fire("EventName", "second")
+			expect(table.concat(received, ",")).to.equal("listener:first,wait:second")
+		end)
+
+		it("calls a listener of one time only once, also when it takes its time", function()
+			local MyEventEmitter = EventEmitter.new()
+			local calls = 0
+
+			MyEventEmitter:Once("EventName", function()
+				calls += 1
+				task.wait(0.1)
+			end)
+
+			MyEventEmitter:Fire("EventName")
+			MyEventEmitter:Fire("EventName")
+			expect(calls).to.equal(1)
+		end)
+
+		it("keeps the other listeners when a connection that is over is disconnected", function()
+			local MyEventEmitter = EventEmitter.new()
+			local called = false
+
+			local over = MyEventEmitter:Once("EventName", function() end)
+			MyEventEmitter:Fire("EventName")
+
+			MyEventEmitter:On("EventName", function()
+				called = true
+			end)
+			over:Disconnect()
+
+			MyEventEmitter:Fire("EventName")
+			expect(called).to.equal(true)
+		end)
+
+		it("forgets a script that was waiting when something else resumed it", function()
+			local MyEventEmitter = EventEmitter.new()
+			local waited
+
+			local thread = task.spawn(function()
+				MyEventEmitter:On("EventName"):Wait()
+				waited = task.wait(0.2)
+			end)
+
+			-- It goes on to wait for something else. The event must not end that wait: task.wait
+			-- gives the time it waited, and what the script was resumed with when it was cut short
+			task.spawn(thread)
+			MyEventEmitter:Fire("EventName", "event")
+
+			task.wait(0.4)
+			expect(typeof(waited)).to.equal("number")
+		end)
 	end)
 
 	describe(":On()", function()

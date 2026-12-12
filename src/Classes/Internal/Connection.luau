@@ -56,6 +56,10 @@ function connection:Wait(seconds: number?): ...any
 	local results = table.pack(coroutine.yield())
 	waiting = false
 
+	-- Still listed when it was not the event nor the time what resumed the script. The event would
+	-- resume it later, wherever it is
+	removeThread(event, running)
+
 	return table.unpack(results, 1, results.n)
 end
 

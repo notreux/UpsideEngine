@@ -9,6 +9,7 @@ local function getEvent(events, name)
 		events[name] = {
 			Functions = {},
 			Threads = {},
+			LastId = 0,
 		}
 	end
 
@@ -47,7 +48,11 @@ end
 
 function eventEmitter:On(name: string, callback: (...any) -> ...any): Connection
 	local event = getEvent(self.EventsStorage, name)
-	local id = #event.Functions + 1
+
+	-- Never the id of a listener that is gone. Its connection can still be disconnected, and that
+	-- would remove the listener that took its place
+	local id = event.LastId + 1
+	event.LastId = id
 
 	local function wrapper(...)
 		local args = { ... }
@@ -72,16 +77,22 @@ end
 }=]]
 function eventEmitter:Once(name: string, callback: (...any) -> ...any): Connection
 	local event = getEvent(self.EventsStorage, name)
-	local id = #event.Functions + 1
+	local id
 
 	local function wrapper(...)
+		-- Forgotten before it is called. A listener that takes its time would be called again by
+		-- the events that are fired meanwhile
+		event.Functions[id] = nil
+
 		if callback then
 			callback(...)
 		end
-		event.Functions[id] = nil
 	end
 
-	return self:On(name, wrapper)
+	local cn = self:On(name, wrapper)
+	id = cn.EventId
+
+	return cn
 end
 
 --[[={
@@ -91,21 +102,31 @@ end
 
 function eventEmitter:Fire(name: string, ...)
 	local event = getEvent(self.EventsStorage, name)
+	local functions = event.Functions
+	local threads = event.Threads
 
-	-- The list of listeners has a gap where one was disconnected, so its length does not say
-	-- whether there are listeners left
-	for _, func in event.Functions do
-		coroutine.wrap(func)(...)
+	-- What listens and what waits is taken before anything is called. A listener or a wait that
+	-- is added meanwhile, from a listener or from a script that goes on, is for the next time the
+	-- event is fired and not for this one
+	if #threads > 0 then
+		event.Threads = {}
+	else
+		threads = nil
 	end
 
-	local threads = event.Threads
-	if #threads == 0 then
+	-- The listeners have gaps where one was disconnected, so their length says nothing
+	if next(functions) ~= nil then
+		for id, func in table.clone(functions) do
+			-- A listener called before this one can have disconnected it
+			if functions[id] == func then
+				coroutine.wrap(func)(...)
+			end
+		end
+	end
+
+	if not threads then
 		return
 	end
-
-	-- The scripts that wait for the event. The list is taken before resuming them: a script that
-	-- waits again for this event gets the next one, and not this one again
-	event.Threads = {}
 
 	for _, thread in threads do
 		if coroutine.status(thread) == "suspended" then
