@@ -1744,15 +1744,20 @@ This class save and build the engine data
 */ 
 export declare interface PluginSupportService extends EventEmitter {
 /**
-Loads the engine data stored in the "UpsideEngineDB" attribute of replicated storage, when it ends sets the attribute as an empty table
+Loads the engine data stored in the "UpsideEngineDB" attribute of replicated storage, when it ends sets the attribute as an empty table. It never throws: it returns a report with the scenes that were loaded (`Scenes`), the ones that could not be loaded (`Failed`) and, when the stored data could not be read at all, `Success` as false and the reason in `Error`. The data to load can be given as a string instead of taking it from the attribute
 	
 */
-LoadPluginContent(): null;
+LoadPluginContent(source?: string): { Success: boolean, Error?: string, Scenes: Array<Scene>, Failed: Array<{ Id: string, Name: string, Error: string }> };
 /**
-Saves the engine data in replicated storage as attribute with the name "UpsideEngineDB" can be useful to create plugins
+Saves the engine data in replicated storage as attribute with the name "UpsideEngineDB" can be useful to create plugins. Returns true when the data is stored, with a message if a part of it had to be kept as it was stored before, and false with the reason when nothing was written
 	
 */
-SavePluginContent(content: {}): null;
+SavePluginContent(content: {}): LuaTuple<[boolean, string | undefined]>
+/**
+Destroys a scene with everything that is in it: its objects, its environments and its camera. Destroying only the scene leaves all of that behind
+	
+*/
+UnloadScene(scene: Scene): null;
 }
  
 
