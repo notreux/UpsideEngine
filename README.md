@@ -15,6 +15,38 @@ Upside Engine It's a 2d framework that lets you create amazing games with ease. 
 ### WARNING
 Some Upside Engine features may not work if you don't have [EditableImages](https://create.roblox.com/docs/es-es/reference/engine/classes/EditableImage) enabled in your game
 
+# Changelog v3.4.0
+
+## Summary
+
+Release about the data of the scenes: what `PluginSupportService` saves is now what it loads. Scenes made with the plugin no longer come back with duplicated instances, lost colors or default values mixed in, a scene that cannot be read no longer takes the others with it, and games that still run an older version of the engine keep loading what this one saves.
+
+---
+
+### Added
+
+- Added `PluginSupportService:UnloadScene`, which destroys a scene together with its objects, its environments and its camera.
+- `PluginSupportService:LoadPluginContent` accepts the data to load as a string and returns a report: `Success`, `Error`, the scenes it loaded in `Scenes` and the ones it could not load in `Failed`.
+- `PluginSupportService:SavePluginContent` returns whether the data was stored, with a message when a part of it had to be kept as it was stored before.
+- Saved scenes now keep `Color3`, `UDim`, `Rect`, `NumberRange` and `TweenInfo` values and infinite numbers, the `Visible`, `AnchorPoint`, `BackgroundTransparency`, `BackgroundColor3` and `ClipsDescendants` properties of the instances, the properties of sounds, the texture of parallax objects and the mirror source of shaders.
+
+### Fixed
+
+- Fixed loaded scenes having duplicated instances that no object owned.
+- Fixed colors being lost when a scene was loaded: `ImageColor3`, the color of lights, `AmbientColor` and the colors of particles came back with their defaults.
+- Fixed saved tables being mixed with the defaults when loaded: a hitbox saved with three points came back with four, and sprites that had been removed came back.
+- Fixed the subject of particles, sounds and the camera, and the shader of an object, being loaded as separate copies instead of the object of the scene.
+- Fixed `LoadPluginContent` loading nothing when a single scene or a single value could not be read. What cannot be loaded is skipped, reported and left stored as it is, so the next save does not erase it.
+- Fixed `SavePluginContent` being able to replace good data with data that cannot be read back: what is written is checked first, a scene that cannot be saved keeps what was stored for it, and `NaN` values are left out.
+- Fixed destroyed objects staying registered in the engine forever.
+
+### Changed
+
+- `LoadPluginContent` never throws, and unloads the scenes it loaded before, so it can be called again in the same session.
+- Data saved by this version still loads in older versions of the engine, where the values of the new datatypes keep their defaults.
+
+---
+
 # Changelog v3.3.2
 
 ## Summary
