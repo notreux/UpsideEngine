@@ -3,66 +3,6 @@ local sprite = require(upsideEngine.Classes.Public.Sprite)
 local character = {}
 character.__index = character
 
-local function check(greater, axePos, targetAxe)
-	return if greater then axePos >= targetAxe else axePos <= targetAxe
-end
-
-local function getAxeData(self, target, axe)
-	local absPos = self.Instance.Position
-	absPos = Vector2.new(absPos.X.Offset, absPos.Y.Offset)
-
-	local greater = target[axe] > absPos[axe]
-	local direction = greater and 1 or -1
-	local isX = axe == "X"
-
-	local speed = direction * self.WalkSpeed * 10
-	local velocity = Vector2.new(isX and speed, not isX and speed)
-	self.Velocity += velocity
-
-	return {
-		active = true,
-		greater = greater,
-		velocity = velocity,
-		name = axe,
-	}
-end
-
-local function moveAxe(self, axe, target)
-	local instance = self.Instance
-	local velocity = self.Velocity
-
-	local name = axe.name
-	local axeVal = instance.Position
-	axeVal = axeVal[name].Offset
-
-	local isEnabled = check(axe.greater, target, axeVal)
-	if isEnabled then
-		isEnabled = self.Velocity[name] == velocity[name] and axe.active
-	end
-
-	if not isEnabled and axe.active then
-		self.Velocity -= axe.velocity
-		axe.active = false
-	end
-
-	return isEnabled
-end
-
-local function moveTo(self, target)
-	local enabled = true
-	self.Velocity = Vector2.zero
-
-	local x = getAxeData(self, target, "X")
-	local y = getAxeData(self, target, "Y")
-
-	while enabled do
-		local xActive = moveAxe(self, x, target.X)
-		local yActive = moveAxe(self, y, target.Y)
-		enabled = xActive or yActive
-		task.wait()
-	end
-end
-
 function character.new(): Character
 	local self = sprite.new()
 	self.Anchored = false
@@ -120,12 +60,18 @@ function character:Jump(jumpPower: number?)
 end
 
 --[[={
-	@desc The character walks directly to the provided position
+	@desc The character walks to the provided position at its WalkSpeed, until it gets there, something blocks its way or MoveTo is called again. Seen from the side it only walks to the X of the position
 	@link void.link
 }=]]
 
 function character:MoveTo(target: Vector2)
-	coroutine.wrap(moveTo)(self, target)
+	assert(typeof(target) == "Vector2", ("Vector2 expected got %s"):format(typeof(target)))
+
+	-- The physics step drives the character towards it, see walkToTarget there
+	self.__moveTo = {
+		Target = target,
+		Elapsed = 0,
+	}
 end
 
 --[[={

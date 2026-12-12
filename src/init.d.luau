@@ -350,7 +350,7 @@ The character jumps with the provided jump power, if none is provided it will us
 	]]
 Jump: (self: Character, jumpPower: number?) -> nil,
 --[[
-The character walks directly to the provided position
+The character walks to the provided position at its WalkSpeed, until it gets there, something blocks its way or MoveTo is called again. Seen from the side it only walks to the X of the position
 	]]
 MoveTo: (self: Character, target: Vector2) -> nil,
 }

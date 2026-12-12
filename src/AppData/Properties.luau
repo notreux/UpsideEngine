@@ -24,6 +24,7 @@ local props = {
 
 		-- Character
 		"IsJumping",
+		"__moveTo",
 
 		-- Scene
 		"Camera",

@@ -2,6 +2,7 @@
 --!optimize 2
 local upsideEngine = script.Parent.Parent.Parent
 local getCollidingObjects = require(script.Parent.Parent.Parent.Lib.Util.Geometry.GetCollidingObjects)
+local getWalkSpeed = require(script.Parent.Parent.Parent.Lib.Util.Math.GetWalkSpeed)
 local SpatialGrid = require(script.Parent.Parent.Parent.Lib.Util.Geometry.SpatialGrid)
 local crossPlatformService = require(script.Parent.Parent.Parent.Services.CrossPlatformService)
 local util = require(upsideEngine.Lib.Util)
@@ -51,6 +52,61 @@ function applyBuoyancy(scene, object, fluid)
 	object:ApplyForce(dragForce)
 end
 
+local ARRIVAL_DISTANCE = 0.5
+local STALL_TIME = 1
+local STALL_PROGRESS = 0.05
+
+-- Character:MoveTo leaves its target in __moveTo. The velocity is set here, before every step, so the
+-- walk does not depend on the frame rate, and it is never faster than what is left so the character does
+-- not pass the target. Seen from the side a character walks: only its X is driven.
+local function walkToTarget(object, sideView, deltaTime)
+	local move = object.__moveTo
+	local target = move.Target
+
+	local instance = object.Instance
+	local position = instance.Position
+	local subpixel = object.__subpixel or Vector2.zero
+	local offset = Vector2.new(
+		target.X - position.X.Offset - subpixel.X,
+		if sideView then 0 else target.Y - position.Y.Offset - subpixel.Y
+	)
+
+	local distance = offset.Magnitude
+	local arrived = distance < ARRIVAL_DISTANCE
+	local speed = getWalkSpeed(object)
+
+	-- Something is in the way when a whole second brings the character almost no closer, it gives up
+	-- instead of pushing against it forever
+	local blocked = false
+	move.Distance = move.Distance or distance
+	move.Elapsed += deltaTime
+
+	if move.Elapsed >= STALL_TIME then
+		blocked = move.Distance - distance <= speed * move.Elapsed * STALL_PROGRESS
+		move.Elapsed = 0
+		move.Distance = distance
+	end
+
+	if arrived or blocked then
+		object.__moveTo = nil
+		object.Velocity = if sideView then Vector2.new(0, object.Velocity.Y) else Vector2.zero
+
+		if arrived then
+			-- The last fraction of a pixel, so the character ends exactly on the target
+			local x = math.round(target.X)
+			local y = if sideView then position.Y.Offset else math.round(target.Y)
+
+			instance.Position = UDim2.new(position.X.Scale, x, position.Y.Scale, y)
+			object.__subpixel = Vector2.new(target.X - x, if sideView then subpixel.Y else target.Y - y)
+		end
+
+		return
+	end
+
+	local velocity = offset / distance * math.min(speed, distance / deltaTime)
+	object.Velocity = if sideView then Vector2.new(velocity.X, object.Velocity.Y) else velocity
+end
+
 local function update(scene, object, deltaTime)
 	if object.Anchored then
 		return
@@ -58,6 +114,10 @@ local function update(scene, object, deltaTime)
 
 	local sideView = crossPlatformService.SideView
 	local mass = math.max(object.Mass, 1)
+
+	if object.__moveTo then
+		walkToTarget(object, sideView, deltaTime)
+	end
 
 	object.Acceleration = scene.Gravity * GRAVITY_SCALE * object.GravityScale + (object.Force * FORCE_SCALE) / mass
 	object.Velocity += object.Acceleration * deltaTime
