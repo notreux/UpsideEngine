@@ -15,6 +15,23 @@ Upside Engine It's a 2d framework that lets you create amazing games with ease. 
 ### WARNING
 Some Upside Engine features may not work if you don't have [EditableImages](https://create.roblox.com/docs/es-es/reference/engine/classes/EditableImage) enabled in your game
 
+# Changelog v3.5.0
+
+## Summary
+
+Release about the size of the data of the scenes. `PluginSupportService` no longer stores the values that a new object has anyway, so the stored data takes less than a quarter of what it took and is saved in a third of the time: a scene with 4000 tiles went from 17 MB to 3.8 MB.
+
+---
+
+### Changed
+
+- `PluginSupportService:SavePluginContent` leaves out the values that a new object of the same class has, which is nearly every property of a tile and of most objects. Loading builds the object first and then gives it what is stored, so those values are there without being stored.
+- Data saved by older versions loads as before, and is stored without those values the next time it is saved.
+- Data saved by this version still loads in older versions of the engine, from 3.3.2 on, which get the same from it as from the data with every value.
+- Every stored scene carries the number of its format in `__Format`, which the loading skips.
+
+---
+
 # Changelog v3.4.2
 
 ## Summary
