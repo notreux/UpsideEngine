@@ -15,9 +15,9 @@ The event which the connection listens to
 
 
 # Methods
-## [thread?](https://create.roblox.com/docs/reference/engine/libraries/coroutine) Wait(`seconds: number?`) 
- Wait until the event gets fired, if seconds were specified, once the specified seconds have elapsed, it will stop waiting
-	
+## [...any](https://create.roblox.com/docs/luau/type-checking) Wait(`seconds: number?`) 
+ Wait until the event gets fired and returns what it was fired with, if seconds were specified, once the specified seconds have elapsed, it will stop waiting and return nothing
+
 ## [void](https://create.roblox.com/docs/scripting/luau/nil) Disconnect() 
  Deletes the connection and the listener
 	
