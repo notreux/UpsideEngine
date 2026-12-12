@@ -1,6 +1,6 @@
 export type upsideEngine = {
 	Version: string,
-	Workspace: {},
+	Workspace: { [string]: any },
 	new: ((name: "PhysicalObject") -> PhysicalObject)
 		& ((name: "StaticObject") -> StaticObject)
 		& ((name: "Fluid") -> Fluid)
