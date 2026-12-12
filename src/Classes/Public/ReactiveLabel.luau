@@ -180,7 +180,7 @@ function reactiveLabel:Render()
 					useLocalCharsPerSecond = true
 				end
 
-				if textTag.displayMode == "word" then
+				if textTag.DisplayMode == "word" then
 					displayMode = "word"
 				end
 			end

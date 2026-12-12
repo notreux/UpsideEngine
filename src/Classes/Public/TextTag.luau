@@ -34,7 +34,7 @@ end
 }=]]
 function TextTag:SetDisplayMode(displayMode: "letter" | "word")
 	assert(displayMode == "letter" or displayMode == "word", "Invalid display mode. Use 'letter' or 'word'.")
-	self.displayMode = displayMode
+	self.DisplayMode = displayMode
 end
 
 --[[={
