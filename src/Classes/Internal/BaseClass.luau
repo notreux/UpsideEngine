@@ -65,6 +65,7 @@ end
 function baseClass:Destroy()
 	local scene = data.objects[self.Scene]
 	local id = self.Id
+	local name = self.Name
 
 	if self.ClassNameHistory and self:IsA("EventEmitter") then
 		self:Fire("Destroy")
@@ -76,6 +77,16 @@ function baseClass:Destroy()
 	end
 
 	table.clear(self)
+
+	-- A destroyed object that stays registered is never freed
+	if id ~= nil and data.objects[id] == self then
+		data.objects[id] = nil
+	end
+
+	if name ~= nil and data.workSpace[name] == self then
+		data.workSpace[name] = nil
+	end
+
 	if not scene then
 		return
 	end
