@@ -10,6 +10,7 @@ declare namespace UpsideEngine {
 	export interface Event {
 		Functions: Array<(...args: Array<any>) => void>;
 		Threads: Array<thread>;
+		LastId: number;
 	}
 
 	export interface ShadingParams {

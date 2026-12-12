@@ -12,6 +12,7 @@ export type RobloxSound = robloxClasses.RobloxSound
 export type Event = {
 	Functions: { [number]: (...any) -> () },
 	Threads: { [number]: thread },
+	LastId: number,
 }
 
 export type ShadingParams = {
