@@ -3,26 +3,29 @@ This class is one of the most important components of a scene, is used to manage
 	 
 # Properties
 
-## [Color3](Color3.md) AmbientColor
+## [Color3](https://create.roblox.com/docs/reference/engine/datatypes/Color3) AmbientColor
 This is the color of every pixel of the ambient, we can say is the darkness color
   
-## [number](number.md) AmbientTransparency
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) AmbientTransparency
 This is the transparency of the ambient, we can say is the darkness transparency
   
-## [number](number.md) UpdateFrequency
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) UpdateFrequency
 This is the seconds between every update of the pixels in the screen
   
-## [number](number.md) LightIntensity
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) LightIntensity
 This is the intensity for all the lights in the scene
   
-## [Enum](Enum.md) LightStyle
+## [Enum.ResamplerMode](https://create.roblox.com/docs/reference/engine/enums/ResamplerMode) LightStyle
 Determines the light rendering mode, there are two modes Enum.ResamplerMode.Pixelated and Enum.ResamplerMode.Default, the default value is Enum.ResamplerMode.Pixelated
   
-## [number](number.md) ChunkColumns
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) ChunkColumns
 Determines the number of columns for the chunks, the number of rows is calculated automatically, the default value is 1
 
-## [Vector2](Vector2.md) ChunkResolution
+## [Vector2](https://create.roblox.com/docs/reference/engine/datatypes/Vector2) ChunkResolution
 Determines the resolution for every chunk of the screen
+  
+## [Frame](https://create.roblox.com/docs/reference/engine/classes/Frame) Instance
+The frame where the lights and the darkness of the scene are drawn
   
 
 

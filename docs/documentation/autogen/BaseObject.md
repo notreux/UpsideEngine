@@ -3,18 +3,15 @@ This class is the base class of the majority of classes
 	 
 # Properties
 
-## [Instance](Instance.md) Instance
+## [Instance](https://create.roblox.com/docs/reference/engine/classes/Instance) Instance
 The object instance
   
-## [string](string.md) Scene
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) Scene
 The object scene ID
   
-## [table](table.md) Tags 
+## [Dictionary&lt;string, boolean&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) Tags
 This table stores all the tags of the object
- 
-```lua
-{ }
-```
+
 
 
 # Methods

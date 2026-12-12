@@ -18,20 +18,17 @@ end
 	 
 # Properties
 
-## [table](table.md) AuthorityAssignments 
+## [Dictionary&lt;string, AuthorityType&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) AuthorityAssignments
 A table that stores the authority assignments for objects, indexed by object Id
- 
-```lua
-{ }
-```
+
 
 
 # Methods
-## [void](void.md) SetAuthority(`object: BaseObject, authorityType: AuthorityType`) 
+## [void](https://create.roblox.com/docs/scripting/luau/nil) SetAuthority(`object: BaseObject, authorityType: AuthorityType`) 
  Assigns authority for a specific object to a given authority type. This determines who has control 
 	over the object's state and behavior in the networked environment. AuthorityType can be "Client" or "Server".
 
-## [AuthorityType](AuthorityType.md) GetAuthority(`object: BaseObject`) 
+## [AuthorityType](https://github.com/notreux/UpsideEngine/blob/main/Types/luau/header.luau) GetAuthority(`object: BaseObject`) 
  Retrieves the current authority assignment for a specific object. Returns the authority type 
 	that has control over the object, defaulting to "Server" authority when not explicitly set.
 

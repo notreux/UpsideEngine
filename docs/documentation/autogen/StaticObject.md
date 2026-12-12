@@ -3,24 +3,25 @@ This class is used to create a basic object, without physics or animations
 	 
 # Properties
 
-## [Vector2](Vector2.md) ChromaticAberrationPoint
+## [Vector2](https://create.roblox.com/docs/reference/engine/datatypes/Vector2) ChromaticAberrationPoint
 This is the point which is being used as reference for the chromatic aberration
   
-## [table](table.md) ChromaticAberration 
+## [Dictionary&lt;string, ImageLabel&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) ChromaticAberration
 The instances which makes the chromatic aberration effect
-   
-```lua
-{ }
-```
+  
 ## [Shader](Shader.md) Shader
 Is the shader of the object
 
-## [number](number.md) ChromaticAberrationIntensity
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) ChromaticAberrationIntensity
 
-## [number](number.md) ChromaticAberrationDistance
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) ChromaticAberrationDistance
 
-## [boolean](boolean.md) ChromaticAberrationConnection
-
+## [RBXScriptConnection | false](https://create.roblox.com/docs/reference/engine/datatypes/RBXScriptConnection) ChromaticAberrationConnection
+The connection which keeps the chromatic aberration up to date, false when there is none
+  
+## [ImageLabel](https://create.roblox.com/docs/reference/engine/classes/ImageLabel) Instance
+The image label which shows the object
+  
 
 
 # Methods

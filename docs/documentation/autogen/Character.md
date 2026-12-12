@@ -3,23 +3,23 @@ This class is used for the player character and for npcs
 	 
 # Properties
 
-## [boolean](boolean.md) Anchored
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) Anchored
 
-## [number](number.md) Health
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Health
 The amount of health of the character
   
-## [number](number.md) MaxHealth
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) MaxHealth
 The maximum amount of health of the character 
   
-## [number](number.md) WalkSpeed
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) WalkSpeed
 The walk speed of the character
   
-## [number](number.md) JumpPower
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) JumpPower
 The jump power of the character
   
-## [boolean](boolean.md) IsJumping
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) IsJumping
 Set to true when the character is jumping
-
+	
 
 
 # Methods
@@ -35,6 +35,10 @@ Set to true when the character is jumping
 
 
 # Events
-There is no events for this class
+|<div style="width:100%; max-size: 100%">Name</div>|<div style="width:100%; max-size: 100%">Description</div>|
+|---|---|
+|Died|Fired when the health of the character is updated to 0 or less<br>  |
+|HealthChanged|Fired when the health of the character is updated and the character is still alive<br>|
+
 
 

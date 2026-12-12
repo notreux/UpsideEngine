@@ -3,15 +3,12 @@ This class is used for the client replication
 	 
 # Properties
 
-## [table](table.md) Content 
+## [RequestContent](https://github.com/notreux/UpsideEngine/blob/main/Types/luau/header.luau) Content
 The content of the request
-   
-```lua
-{ }
-```
-## [string](string.md) ClientId
+  
+## [number?](https://create.roblox.com/docs/scripting/luau/numbers) ClientId
 The UserId of the client which sent the request if exists 
-	
+
 
 
 # Methods
@@ -30,9 +27,6 @@ The UserId of the client which sent the request if exists
 
 
 # Events
-|<div style="width:100%; max-size: 100%">Name</div>|<div style="width:100%; max-size: 100%">Description</div>|
-|---|---|
-|Build|Params -> [BaseObject](BaseObject.md)<br>  Fired when a request is accepted and the object to be replicated is being built<br>|
-
+There is no events for this class
 
 

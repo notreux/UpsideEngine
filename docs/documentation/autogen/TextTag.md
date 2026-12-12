@@ -3,25 +3,40 @@ Class representing a text tag for UpsideEngine.
 	 
 # Properties
 
-## [string](string.md) TagName
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) TagName
 The tag name that defines a rendering style.
   
-## [string](string.md) DisplayMode
+## ["letter" | "word"](https://create.roblox.com/docs/reference/engine/libraries/string) DisplayMode
 Display mode, either "letter" (character by character) or "word" (word by word).
   
-## [number](number.md) TypingSoundVolume
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) TypingSoundId
+The sound asset ID played during typing.
+  
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) TypingSoundVolume
 Volume of the typing sound.
   
-## [number](number.md) WordsPerSecond
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) WordsPerSecond
 Typing speed expressed in words per second.
   
-## [number](number.md) IdleTime
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) IdleTime
 Idle time.
   
 
 
 # Methods
-There is no methods for this class
+## [void](void.md) SetTagName(`tagName: string`) 
+ Sets the tag name and updates its registration in TextTagService.
+	
+## [void](void.md) SetDisplayMode(`displayMode: "letter" | "word"`) 
+ Sets the display mode with validation.
+	
+## [void](void.md) SetRenderFunction(`renderFunction: (label: TextLabel, index: number, args: Dictionary<string, any>) -> ()`) 
+ Assigns a custom render function.
+	
+## [void](void.md) Destroy() 
+ Removes the TextTag instance from the TextTagService.
+	
+
 
 # Events
 There is no events for this class

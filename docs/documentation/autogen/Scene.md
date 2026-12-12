@@ -3,10 +3,10 @@ This class is useful to have a workspace and manage your project more easily
 	 
 # Properties
 
-## [Vector2](Vector2.md) Gravity
+## [Vector2](https://create.roblox.com/docs/reference/engine/datatypes/Vector2) Gravity
 The scene gravity
   
-## [boolean](boolean.md) OnlyTrackVisible
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) OnlyTrackVisible
 This property defines whether physics should be calculated only for visible objects
   
 ## [Camera](Camera.md) Camera
@@ -27,6 +27,9 @@ This is the ShaderEnvironment of the scene
 ## [ObjectEnvironment](ObjectEnvironment.md) Objects
 This environment stores all the objects in the scene
   
+## [Folder](https://create.roblox.com/docs/reference/engine/classes/Folder) Instance
+The folder which contains the instances of the scene
+  
 
 
 # Methods
@@ -36,10 +39,10 @@ This environment stores all the objects in the scene
 ## [void](https://create.roblox.com/docs/scripting/luau/tables#arrays) Disable() 
  Disables the scene
 	
-## [Array<string>](https://create.roblox.com/docs/scripting/luau/tables#arrays) GetTaggedObjects(`tag: string`) 
+## [Array&lt;BaseObject&gt;](https://create.roblox.com/docs/scripting/luau/tables#arrays) GetTaggedObjects(`tag: string`) 
  Gets all the objects with the provided tags in the scene
 	
-## [Raycast2dResult](/documentation/datatypes/Raycast2DResult.html) Raycast(`info: Raycast2dParams`) 
+## [Raycast2dResult?](/documentation/datatypes/Raycast2DResult.html) Raycast(`info: Raycast2dParams`) 
  Casts a ray using the Raycast2dParams. If it finds an elegible object a Raycast2dResult is returned containing the results of the operations
 	
 

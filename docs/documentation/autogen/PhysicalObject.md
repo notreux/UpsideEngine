@@ -3,79 +3,73 @@ This class is used to create objects with physics
 	 
 # Properties
 
-## [Vector2](Vector2.md) Force
+## [Vector2](https://create.roblox.com/docs/reference/engine/datatypes/Vector2) Force
 Is the force which is applied in the moment to the object
   
-## [Vector2](Vector2.md) Velocity
+## [Vector2](https://create.roblox.com/docs/reference/engine/datatypes/Vector2) Velocity
 Is the velocity applied to the object
   
-## [Vector2](Vector2.md) Acceleration
+## [Vector2](https://create.roblox.com/docs/reference/engine/datatypes/Vector2) Acceleration
 Defines the rate of change of velocity for the physical object, initially set to zero.
   
-## [table](table.md) Collisions 
+## [Dictionary&lt;string, boolean&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) Collisions
 This table stores all the active collisions
-   
-```lua
-{ }
-```
-## [table](table.md) CollisionBlacklist 
+  
+## [Dictionary&lt;string, boolean&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) CollisionBlacklist
 This dictionary stores all the blacklisted objects, to blacklist an object do it like this:
   ```lua
   CollisionBlacklist[object.Id] = true
   ```
-   
-```lua
-{ }
-```
-## [table](table.md) Hitbox 
+  
+## [table](https://create.roblox.com/docs/scripting/luau/tables#arrays) Hitbox 
 This the CollisionMask of the object
    
 ```lua
-{ }
+{ Vector3 }
 ```
-## [string](string.md) Shape
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) Shape
 Specifies the geometric shape of the physical object, which can be "circle" and "custom" for polygons, custom is has box hitbox by default, also is the default shape.
   
-## [number](number.md) Mass
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Mass
 The object mass, also affects collision response distribution between objects
   
-## [number](number.md) GravityScale
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) GravityScale
 Multiplier for gravity. Defaults to 1. Set to 0 to disable gravity for this object
   
-## [number](number.md) HitboxScale
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) HitboxScale
 Change this property to change the hitbox size, the default value is 1
   
-## [number](number.md) CollisionGroup
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) CollisionGroup
 A number which indicates the collision group of the object, the object only can collide with other objects with the same CollisionGroup
   
-## [number](number.md) Friction
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Friction
 Determines the resistance to sliding motion between this object and another surface, influencing how quickly it slows down.
   
-## [number](number.md) AngularVelocity
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) AngularVelocity
 The rotational speed of the object in degrees per second.
   
-## [number](number.md) AngularFriction
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) AngularFriction
 Determines how quickly the angular velocity decays over time.
   
-## [number](number.md) AngularScale
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) AngularScale
 Multiplier for collision-generated spin. Defaults to 0 (disabled). Set to 1 or higher to enable angular physics.
   
-## [number](number.md) AngularStiffness
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) AngularStiffness
 How strongly the object snaps to stable angles when grounded. Higher = faster settling, lower = more wobbly. Set to 0 to disable auto-stabilization.
   
-## [number](number.md) Torque
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Torque
 The rotational force applied to the object this frame.
 	
-## [boolean](boolean.md) Anchored
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) Anchored
 This property defines if the object should have physics or not
   
-## [boolean](boolean.md) CanCollide
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) CanCollide
 This property defines if the object can collide with other objects
   
-## [boolean](boolean.md) IsGrounded
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) IsGrounded
 This property indicates if the object is touching the ground
   
-## [boolean](boolean.md) TrackCollisions
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) TrackCollisions
 This property defines if the object is going to have physics and collisions or not
   
 

@@ -3,24 +3,22 @@ This class is used to storage objects and interact with them in an easier way
 	 
 # Properties
 
-## [table](table.md) Content 
- 
-```lua
-{ }
-```
-## [number](number.md) Count
+## [Dictionary&lt;string, any&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) Content
+This dictionary stores the objects of the environment by their index
+  
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Count
 The amount of objects in this environment
 
 
 
 # Methods
-## [any](any.link) Get(`index: string`) 
+## [any](https://create.roblox.com/docs/luau/type-checking) Get(`index: string`) 
  Gets the object with the specified index
 	
-## [void](any.link) SetOne(`value: any, index: string`) 
+## [void](https://create.roblox.com/docs/luau/type-checking) SetOne(`value: any, index: string`) 
  Adds an object with the specified index, if no parameter is specified it will use the next number of the count property as index
 	
-## [void](any.link) AddOne(`value: any, index: string`) 
+## [void](https://create.roblox.com/docs/luau/type-checking) AddOne(`value: any, index: string`) 
  Adds an object with the specified index, if no parameter is specified it will use the next number of the count property as index
 	
 ## [void](https://create.roblox.com/docs/scripting/luau/nil) RemoveOne(`index: string`) 
@@ -29,7 +27,7 @@ The amount of objects in this environment
 ## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) HasOne(`index: string`) 
  Checks if the environment has a value with the specified index
 	
-## [(boolean, Dictionary<string, boolean>)](https://create.roblox.com/docs/scripting/luau/booleans) Has(`objects: Array<string>`) 
+## [(boolean, Dictionary&lt;string, boolean&gt;)](https://create.roblox.com/docs/scripting/luau/booleans) Has(`objects: Array<string>`) 
  Checks if the environment contains every specified index and returns a boolean and a dictionary with boolean values, example:
 	```lua
 	local hasAll, dictionary = treeEnv:Has({
@@ -69,13 +67,13 @@ The amount of objects in this environment
 	})
 	```
 	
-## [any](any.link) FindByName(`name: string`) 
+## [any](https://create.roblox.com/docs/luau/type-checking) FindByName(`name: string`) 
  Finds an object by his name
 	
 ## [void](https://create.roblox.com/docs/scripting/luau/nil) SetProperty(`property: string, value: any`) 
  Sets the specified property in every object in the environment
 	
-## [void](https://create.roblox.com/docs/scripting/luau/nil) Run(`method: string, ...any`) 
+## [void](https://create.roblox.com/docs/scripting/luau/nil) Run(`method: string, ...`) 
  Executes the specified methods in every object in the environment with the specified parameters
 	
 

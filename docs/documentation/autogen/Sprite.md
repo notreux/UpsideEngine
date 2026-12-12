@@ -1,29 +1,26 @@
 # [Extended from PhysicalObject](PhysicalObject.md) Sprite 
-This class is used to play sounds
+This class is used to create animated objects, its animations are played from sprite sheets or from lists of images
 	 
 # Properties
 
-## [boolean](boolean.md) IsPlaying
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) IsPlaying
 Indicates if the sprite is playing
   
-## [number](number.md) SecondsPerFrame
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) SecondsPerFrame
 This is the time to wait between frame and frame
   
-## [table](table.md) Sprites 
+## [Dictionary&lt;string, SpriteAnimation&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) Sprites
 This table stores all sprite sheets and sprite lists 
-   
-```lua
-{ }
-```
-## [table](table.md) Active 
+  
+## [table](https://create.roblox.com/docs/luau/tables) Active 
 This table stores information about the active spritesheet
 	 
 ```lua
 {
- 	["Name"]: string,
-	["CurrentFrame"]: Vector2,
-	["SecondsPerFrame"]: number,
-	["NextStepReady"]: boolean,
+	Name: string,
+	CurrentFrame: Vector2,
+	SecondsPerFrame: number,
+	NextStepReady: boolean,
 }
 ```
 

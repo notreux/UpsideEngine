@@ -38,55 +38,59 @@ end)
 	 
 # Properties
 
-## [boolean](boolean.md) DefaultControllersEnabled
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) DefaultControllersEnabled
 Defines if the default movement system is enabled
   
-## [boolean](boolean.md) SideView
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) SideView
 Defines if the character is going to be seen from the side or from the top
   
-## [number](number.md) StickSensibility
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) StickSensibility
 This is the sensibility of the sticks in mobile and in game controllers
   
-## [CharacterDestroyConnection](CharacterDestroyConnection.md) CharacterDestroyConnection
-
-## [table](table.md) Configs 
+## [Connection?](Connection.md) CharacterDestroyConnection
+The connection which detects when the character is destroyed
+  
+## [table](https://create.roblox.com/docs/luau/tables) Configs 
 This table stores the default controllers
 	 
 ```lua
 {
- 	["Keyboard"]: {
- 		["W"]: string,
-		["A"]: string,
-		["S"]: string,
-		["D"]: string,
-		["Up"]: string,
-		["Left"]: string,
-		["Down"]: string,
-		["Right"]: string,
-		["Space"]: string,
-		["E"]: string,
+	Keyboard: {
+		W: string,
+		A: string,
+		S: string,
+		D: string,
+		Up: string,
+		Left: string,
+		Down: string,
+		Right: string,
+		Space: string,
+		E: string,
 	},
-	["Gamepad"]: {
- 		["ButtonA"]: string,
-		["ButtonX"]: string,
-		["Thumbstick1"]: {
- 			["Up"]: string,
-			["Left"]: string,
-			["Down"]: string,
-			["Right"]: string,
+	Gamepad: {
+		ButtonA: string,
+		ButtonX: string,
+		Thumbstick1: {
+			Up: string,
+			Left: string,
+			Down: string,
+			Right: string,
 		},
 	},
-	["Mobile"]: {
- 		["JumpButton"]: string,
-		["Thumbstick1"]: {
- 			["Up"]: string,
-			["Left"]: string,
-			["Down"]: string,
-			["Right"]: string,
+	Mobile: {
+		JumpButton: string,
+		Thumbstick1: {
+			Up: string,
+			Left: string,
+			Down: string,
+			Right: string,
 		},
 	},
 }
 ```
+## [Character?](Character.md) Character
+This is the character which is going to be tracked by the camera
+  
 
 
 # Methods
@@ -129,7 +133,8 @@ This table stores the default controllers
 |---|---|
 |InputBegin|Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) <br>  Fired when one of the keys/sticks in the configuration is pressed/moved<br>  |
 |InputChange|Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) <br>  Fired when the an active input change its value, for example the position of a stick<br>  |
-|InputEnd|Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) <br>  Fired when one of the keys/sticks in the configuration finish to be pressed/moved<br>|
+|InputEnd|Params -> [UpsideEngineInput](/documentation/datatypes/UpsideEngineInput.html) <br>  Fired when one of the keys/sticks in the configuration finish to be pressed/moved<br>  |
+|CharacterDestroy|Params -> [Character](Character.md) <br>  Fired when the character of the player is destroyed<br>|
 
 
 

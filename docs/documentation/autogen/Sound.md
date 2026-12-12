@@ -3,20 +3,24 @@ This class is used to play sounds
 	 
 # Properties
 
-## [number](number.md) Range
-This is the SoundEnvironment of the scene
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Range
+The distance in pixels from which the sound cannot be heard
   
-## [number](number.md) MaxVolume
-This is the ParticleEnvironment of the scene
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) MaxVolume
+The volume of the sound when it is heard from its subject
   
-## [boolean](boolean.md) DistanceFading
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) DistanceFading
 The volume will depend on the player distance
 
 ## [Character](Character.md) Subject
-This table stores all the objects in the scene
+The object which emits the sound, the volume depends on how far it is from the subject of the camera
   
-## [SubjectDestroyConnection](SubjectDestroyConnection.md) SubjectDestroyConnection
-
+## [Connection?](Connection.md) SubjectDestroyConnection
+The connection which detects when the subject is destroyed
+  
+## [RobloxSound](https://create.roblox.com/docs/reference/engine/classes/Sound) Instance
+The roblox sound which is played
+  
 
 
 # Methods

@@ -3,17 +3,15 @@ This class is used in the event emitter class, its used to manage a listener
 	 
 # Properties
 
-## [boolean](boolean.md) Active
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) Active
 Defines if the connection is active or not
   
-## [number](number.md) EventId
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) EventId
 The id of the linked event
 
-## [table](table.md) Event 
- 
-```lua
-{ }
-```
+## [Event](https://github.com/notreux/UpsideEngine/blob/main/Types/luau/header.luau) Event
+The event which the connection listens to
+  
 
 
 # Methods

@@ -11,26 +11,26 @@
 	 
 # Properties
 
-## [boolean](boolean.md) Enabled
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) Enabled
 This property determines if the shader is enabled
   
-## [boolean](boolean.md) PreloadSprites
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) PreloadSprites
 When this property is marked as true every animation of a sprite will be preloaded, 
   if not the animations will be loaded dynamically
   
-## [boolean](boolean.md) MirrorEnabled
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) MirrorEnabled
 This property determines if the shader will use the mirror source or not, false by default
         
-## [ImageLabel](ImageLabel.md) MirrorSource
+## [ImageLabel](https://create.roblox.com/docs/reference/engine/classes/ImageLabel) MirrorSource
 The current mirror source, nil by default ImageLabel if an object is set using SetMirrorSource()
   
-## [number](number.md) Precision
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) Precision
 Sometimes, modifying the position of pixels in an image can create gaps.
   Upside Engine automatically fills these gaps, but this can occasionally 
   lead to unwanted effects. Therefore, adjust this property according to your needs, 
   the value of this property ranges between 0 and 1.
 
-## [string](string.md) Path
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) Path
 This property stores the shader path
         
 

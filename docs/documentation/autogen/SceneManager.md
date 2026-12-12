@@ -3,17 +3,12 @@ This class save and build the engine data
 	 
 # Properties
 
-## [table](table.md) Scenes 
- 
-```lua
-{ }
-```
-## [table](table.md) ActiveScenes 
+## [Dictionary&lt;string, Scene&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) Scenes
+This dictionary stores all the scenes
+  
+## [Dictionary&lt;string, Scene&gt;](https://create.roblox.com/docs/scripting/luau/tables#dictionaries) ActiveScenes
 This dictionary stores all the active scenes
-	 
-```lua
-{ }
-```
+	
 
 
 # Methods

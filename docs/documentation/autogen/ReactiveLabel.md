@@ -3,49 +3,54 @@ UI element that renders text with a typewriter effect, text animations and suppo
 	 
 # Properties
 
-## [Enum](Enum.md) Font
+## [Enum.Font](https://create.roblox.com/docs/reference/engine/enums/Font) Font
 The font used for displaying text.
   
-## [number](number.md) FontSize
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) FontSize
 The font size of the text.
   
-## [string](string.md) Text
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) Text
 The text content to be rendered.
   
-## [Enum](Enum.md) HorizontalAlignment
+## [Enum.HorizontalAlignment](https://create.roblox.com/docs/reference/engine/enums/HorizontalAlignment) HorizontalAlignment
 Controls how child elements are laid out horizontally within the label. Enum type: Enum.HorizontalAlignment
         
-## [Enum](Enum.md) VerticalAlignment
+## [Enum.VerticalAlignment](https://create.roblox.com/docs/reference/engine/enums/VerticalAlignment) VerticalAlignment
 Controls how child elements are laid out vertically within the label. Enum type: Enum.VerticalAlignment
   
-## [number](number.md) TextTransparency
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) TextTransparency
 
-## [Color3](Color3.md) TextColor3
-
-## [boolean](boolean.md) TextScaled
+## [Color3](https://create.roblox.com/docs/reference/engine/datatypes/Color3) TextColor3
+The color of the text.
+  
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) TextScaled
 Determines if the text scales automatically.
   
-## [boolean](boolean.md) Animated
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) Animated
 If true, renders text progressively like a typewriter.
   
-## [Color3](Color3.md) TextStrokeColor3
-
-## [number](number.md) TextStrokeTransparency
+## [Color3](https://create.roblox.com/docs/reference/engine/datatypes/Color3) TextStrokeColor3
+The stroke (outline) color for the text.
+  
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) TextStrokeTransparency
 Transparency of the text stroke.
   
-## [number](number.md) TextStrokeThickness
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) TextStrokeThickness
 Thickness of the text stroke.
   
-## [number](number.md) CharactersPerSecond
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) CharactersPerSecond
  The number of characters rendered per second.
   
-## [number](number.md) TypingSoundVolume
+## [string](https://create.roblox.com/docs/reference/engine/libraries/string) TypingSoundId
+The sound asset ID played during typing.
+  
+## [number](https://create.roblox.com/docs/scripting/luau/numbers) TypingSoundVolume
 The volume of the typing sound.
   
-## [boolean](boolean.md) StopSoundOnFinish
+## [boolean](https://create.roblox.com/docs/scripting/luau/booleans) StopSoundOnFinish
 If true, stops the typing sound once rendering is complete.
   
-## [table](table.md) PauseDelays 
+## [table](https://create.roblox.com/docs/luau/tables) PauseDelays 
 A table defining additional pause durations after certain characters (e.g., comma, period).
   Example of PauseDelays usage:
   ```
@@ -58,15 +63,14 @@ A table defining additional pause durations after certain characters (e.g., comm
  
 ```lua
 {
- 	[","]: number,
+	[","]: number,
 	["."]: number,
 	["?"]: number,
 }
 ```
-## [UDim2](UDim2.md) Size
-
-## [number](number.md) BackgroundTransparency
-
+## [Frame](https://create.roblox.com/docs/reference/engine/classes/Frame) Instance
+The frame which contains the rendered text.
+  
 
 
 # Methods
