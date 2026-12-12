@@ -58,3 +58,10 @@ declare interface UpsideEngineInput {
 	Position: Vector2;
 	KeyCode: Enum.KeyCode;
 }
+
+declare interface PluginContentReport {
+	Success: boolean;
+	Error?: string;
+	Scenes: Array<Scene>;
+	Failed: Array<{ Id: string; Name: string; Error: string }>;
+}

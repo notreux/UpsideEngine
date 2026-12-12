@@ -57,6 +57,13 @@ declare interface UpsideEngineInput {
 	Action: string;
 	Position: Vector2;
 	KeyCode: Enum.KeyCode;
+}
+
+declare interface PluginContentReport {
+	Success: boolean;
+	Error?: string;
+	Scenes: Array<Scene>;
+	Failed: Array<{ Id: string; Name: string; Error: string }>;
 }/**
 This class is the base class of the majority of classes
 	
@@ -155,7 +162,7 @@ GetPosition(): UDim2;
 Sets the camera position, if it is called repeatedly pass the time since the last call so Smoothness does not depend on how often it is called
 	
 */
-SetPosition(udim2: UDim2, deltaTime?: number): null;
+SetPosition(udim2: UDim2, deltaTime: number | void): null;
 /**
 Sets the camera subject
 	
@@ -165,7 +172,7 @@ SetSubject(subject: Character): null;
 Position the camera in a centered location relative to the provided object, deltaTime works as in SetPosition
 	
 */
-LookTo(object: StaticObject, deltaTime?: number): null;
+LookTo(object: StaticObject, deltaTime: number | void): null;
 }
  
 
@@ -1747,12 +1754,13 @@ export declare interface PluginSupportService extends EventEmitter {
 Loads the engine data stored in the "UpsideEngineDB" attribute of replicated storage, when it ends sets the attribute as an empty table. It never throws: it returns a report with the scenes that were loaded (`Scenes`), the ones that could not be loaded (`Failed`) and, when the stored data could not be read at all, `Success` as false and the reason in `Error`. The data to load can be given as a string instead of taking it from the attribute
 	
 */
-LoadPluginContent(source?: string): { Success: boolean, Error?: string, Scenes: Array<Scene>, Failed: Array<{ Id: string, Name: string, Error: string }> };
+LoadPluginContent(source: string | void): PluginContentReport;
 /**
 Saves the engine data in replicated storage as attribute with the name "UpsideEngineDB" can be useful to create plugins. Returns true when the data is stored, with a message if a part of it had to be kept as it was stored before, and false with the reason when nothing was written
 	
 */
 SavePluginContent(content: {}): LuaTuple<[boolean, string | undefined]>
+	;
 /**
 Destroys a scene with everything that is in it: its objects, its environments and its camera. Destroying only the scene leaves all of that behind
 	

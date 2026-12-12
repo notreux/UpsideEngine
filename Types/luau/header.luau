@@ -50,6 +50,13 @@ export type UpsideEngineInput = {
 	KeyCode: Enum.KeyCode,
 }
 
+export type PluginContentReport = {
+	Success: boolean,
+	Error: string?,
+	Scenes: Array<Scene>,
+	Failed: Array<{ Id: string, Name: string, Error: string }>,
+}
+
 export type BaseClass = {
 	Id: string,
 	ClassName: string,
