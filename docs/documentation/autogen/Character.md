@@ -30,7 +30,7 @@ Set to true when the character is jumping
  The character jumps with the provided jump power, if none is provided it will use the JumpPower property as value 
 	
 ## [void](https://create.roblox.com/docs/scripting/luau/nil) MoveTo(`target: Vector2`) 
- The character walks directly to the provided position
+ The character walks to the provided position at its WalkSpeed, until it gets there, something blocks its way or MoveTo is called again. Seen from the side it only walks to the X of the position
 	
 
 

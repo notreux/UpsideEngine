@@ -32,14 +32,14 @@ This property defines the object which is going to follow the camera
 ## [UDim2](https://create.roblox.com/docs/reference/engine/datatypes/UDim2) GetPosition() 
  Gets the camera position
 	
-## [void](https://create.roblox.com/docs/scripting/luau/nil) SetPosition(`udim2: UDim2`) 
- Sets the camera position
+## [void](https://create.roblox.com/docs/scripting/luau/nil) SetPosition(`udim2: UDim2, deltaTime: number?`) 
+ Sets the camera position, if it is called repeatedly pass the time since the last call so Smoothness does not depend on how often it is called
 	
 ## [void](https://create.roblox.com/docs/scripting/luau/nil) SetSubject(`subject: Character`) 
  Sets the camera subject
 	
-## [void](https://create.roblox.com/docs/scripting/luau/nil) LookTo(`object: StaticObject`) 
- Position the camera in a centered location relative to the provided object
+## [void](https://create.roblox.com/docs/scripting/luau/nil) LookTo(`object: StaticObject, deltaTime: number?`) 
+ Position the camera in a centered location relative to the provided object, deltaTime works as in SetPosition
 	
 
 
