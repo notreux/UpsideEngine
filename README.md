@@ -26,12 +26,25 @@ Bugfix release focused on frame-rate independent physics, tiled-floor jump relia
 ### Fixed
 
 - Fixed fixed-timestep scheduling dropping fractional frame time, which made physics run slow at high FPS caps.
-- Fixed intermittent jump failures on tiled/block floors by preserving grounded state from any upward solid collision.
+- Fixed physics steps discarding the fraction of a pixel of every movement. Slow objects did not move at all, faster ones lost part of every step, and an object could rest a fraction of a pixel above the floor with `IsGrounded` flickering, which caused the intermittent jump failures on tiled/block floors.
+- Fixed collision corrections pointing the wrong way depending on how the collision was detected, which pushed objects sideways at tile seams or through the far side of a shape.
+- Fixed circle hitboxes missing collisions or getting no correction against other circles and against the corners of other shapes.
+- Fixed the default character controller depending on the frame rate, the velocity is now set before every physics step instead of once per frame.
+- Fixed jump presses shorter than a frame being lost and the mobile jump button never releasing the jump action.
+- Fixed the camera `Limits` mode dropping the fraction of a pixel of every step.
 - Fixed proximity prompts repeatedly creating fade tweens while their visible state had not changed.
 - Fixed parallax tracker filtering so only tracked `Parallax` objects are processed.
 - Fixed lighting chunks keeping the initial Roblox screen resolution after automatic viewport resize.
 - Fixed light serialization mutating the original light table and made point/spot lights use the light center consistently.
 - Kept actor variable updates direct for lighting/shader data so actor-side serialization always receives raw scene objects.
+
+### Changed
+
+- Every frame now splits its time in equal physics steps of about 1/250 of a second instead of running a variable number of fixed steps, so what is on screen advances evenly from frame to frame.
+- Physics always runs before the camera and parallax trackers in a step, and the camera follows the real position of its subject, so the subject does not shake on screen.
+- `Camera.Smoothness` no longer depends on the step length and the camera now reaches its target exactly. `Camera:SetPosition` and `Camera:LookTo` accept an optional `deltaTime`.
+- Retuned the internal walk, jump and gravity scales so characters keep the speed and the jump they showed on screen before the sub-pixel fix: 150 of `WalkSpeed` is about 500 pixels per second and 150 of `JumpPower` jumps about 235 pixels high in 0.75 seconds. Speeds are now proportional to `WalkSpeed`, before they were rounded down in jumps of 250 pixels per second.
+- The default controller stops the character once it is slower than 140 pixels per second with no movement input, instead of letting friction slow it down for another second.
 
 ---
 
