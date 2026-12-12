@@ -137,17 +137,17 @@ Gets the camera position
 	]]
 GetPosition: (self: Camera) -> UDim2,
 --[[
-Sets the camera position
+Sets the camera position, if it is called repeatedly pass the time since the last call so Smoothness does not depend on how often it is called
 	]]
-SetPosition: (self: Camera, udim2: UDim2) -> nil,
+SetPosition: (self: Camera, udim2: UDim2, deltaTime: number?) -> nil,
 --[[
 Sets the camera subject
 	]]
 SetSubject: (self: Camera, subject: Character) -> nil,
 --[[
-Position the camera in a centered location relative to the provided object
+Position the camera in a centered location relative to the provided object, deltaTime works as in SetPosition
 	]]
-LookTo: (self: Camera, object: StaticObject) -> nil,
+LookTo: (self: Camera, object: StaticObject, deltaTime: number?) -> nil,
 }
 
 

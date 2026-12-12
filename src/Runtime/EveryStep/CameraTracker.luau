@@ -14,7 +14,7 @@ return function(scene, deltaTime)
 	if not subject or not camera.FollowSubject then
 		return
 	elseif camera.Limits == Vector2.zero then
-		return camera:LookTo(subject)
+		return camera:LookTo(subject, deltaTime)
 	end
 
 	local resolution = workspace.CurrentCamera.ViewportSize
@@ -25,9 +25,12 @@ return function(scene, deltaTime)
 	if not isOutsideLimits(target, limits, 0) then
 		return
 	elseif isOutsideLimits(target, limits, 0.05) then
-		return camera:LookTo(subject)
+		return camera:LookTo(subject, deltaTime)
 	end
 
 	local position = camera.LocalPosition - velocity
-	return camera:SetPosition(ToUDim2(position))
+	camera:SetPosition(ToUDim2(position), deltaTime)
+
+	-- SetPosition stores whole pixels, the fraction is kept so the camera moves at the subject's real speed
+	camera.LocalPosition = position
 end

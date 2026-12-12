@@ -31,6 +31,12 @@ local function bindSubject(self, subject)
 	end)
 end
 
+local function setPosition(self, udim2: UDim2, deltaTime: number?, fraction: Vector2?)
+	local position = udim2 + self.OffsetPosition
+	self.LocalPosition = Vector2.new(udim2.X.Offset, udim2.Y.Offset)
+	setSmoothPosition(self, self.Smoothness, position, deltaTime, fraction)
+end
+
 --[[={
 	@link Camera.md
 }=]]
@@ -63,14 +69,12 @@ function camera:GetPosition(): UDim2
 end
 
 --[[={
-	@desc Sets the camera position
+	@desc Sets the camera position, if it is called repeatedly pass the time since the last call so Smoothness does not depend on how often it is called
 	@link void.link
 }=]]
 
-function camera:SetPosition(udim2: UDim2)
-	local position = udim2 + self.OffsetPosition
-	self.LocalPosition = Vector2.new(udim2.X.Offset, udim2.Y.Offset)
-	setSmoothPosition(self, self.Smoothness, position)
+function camera:SetPosition(udim2: UDim2, deltaTime: number?)
+	setPosition(self, udim2, deltaTime)
 end
 
 --[[={
@@ -83,11 +87,11 @@ function camera:SetSubject(subject: Character)
 end
 
 --[[={
-	@desc Position the camera in a centered location relative to the provided object
+	@desc Position the camera in a centered location relative to the provided object, deltaTime works as in SetPosition
 	@link void.link
 }=]]
 
-function camera:LookTo(object: StaticObject)
+function camera:LookTo(object: StaticObject, deltaTime: number?)
 	assert(object:IsA("StaticObject"), ("StaticObject expected, got %s"):format(typeof(object)))
 	local resolution = workspace.CurrentCamera.ViewportSize
 	local center = resolution / 2
@@ -96,7 +100,11 @@ function camera:LookTo(object: StaticObject)
 	target = Vector2.new(target.X.Offset, target.Y.Offset)
 
 	local result = center + (center - target)
-	self:SetPosition(UDim2.fromOffset(result.X, result.Y))
+
+	-- A physical object is a fraction of a pixel ahead of its instance, following where it really is
+	-- keeps the distance to it steady while it moves
+	local subpixel = (object :: any).__subpixel
+	setPosition(self, UDim2.fromOffset(result.X, result.Y), deltaTime, if subpixel then -subpixel else nil)
 end
 
 --[[={
