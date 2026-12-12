@@ -152,20 +152,20 @@ Gets the camera position
 */
 GetPosition(): UDim2;
 /**
-Sets the camera position
+Sets the camera position, if it is called repeatedly pass the time since the last call so Smoothness does not depend on how often it is called
 	
 */
-SetPosition(udim2: UDim2): null;
+SetPosition(udim2: UDim2, deltaTime?: number): null;
 /**
 Sets the camera subject
 	
 */
 SetSubject(subject: Character): null;
 /**
-Position the camera in a centered location relative to the provided object
+Position the camera in a centered location relative to the provided object, deltaTime works as in SetPosition
 	
 */
-LookTo(object: StaticObject): null;
+LookTo(object: StaticObject, deltaTime?: number): null;
 }
  
 
@@ -409,7 +409,7 @@ The character jumps with the provided jump power, if none is provided it will us
 */
 Jump(jumpPower: number | void): null;
 /**
-The character walks directly to the provided position
+The character walks to the provided position at its WalkSpeed, until it gets there, something blocks its way or MoveTo is called again. Seen from the side it only walks to the X of the position
 	
 */
 MoveTo(target: Vector2): null;
