@@ -49,7 +49,6 @@ end
 
 local function replicate(self, object)
 	local instance = getInstanceData(object)
-	local req = request.new()
 	local props = {}
 
 	if object:IsA("Sprite") then
@@ -77,6 +76,7 @@ local function replicate(self, object)
 		return
 	end
 
+	local req = request.new()
 	local content = {
 		ClassName = object.ClassName,
 		ObjectId = object.Id,
